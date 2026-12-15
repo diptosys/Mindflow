@@ -60,7 +60,7 @@ export default function ProfileScreen() {
       }
       const ok = await confirm(
         'Replace everything?',
-        'Importing replaces all your goals, history, mix and settings on this device with the ones in the backup.',
+        'Importing replaces your name and all your goals, history, mix and settings on this device with the ones in the backup.',
         'Replace',
       );
       if (!ok) return;

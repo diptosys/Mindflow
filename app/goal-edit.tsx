@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Text, TextInput } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { Body, Button, Card, Choice, Heading, Screen, Title } from '../src/ui/components';
 import { useColors } from '../src/theme/colors';
 import { useAppData } from '../src/storage/DataProvider';
 import { confirm } from '../src/ui/dialog';
+import { goBack } from '../src/ui/goBack';
 import { newId } from '../src/storage/ids';
 import { checkForm, emptyForm, formFromGoal, goalFromForm, type GoalForm } from '../src/features/goals/goalForm';
 import { pastProgress, progressLabel } from '../src/features/goals/progress';
@@ -50,7 +51,7 @@ export default function GoalEditScreen() {
       ...d,
       goals: existing ? d.goals.map((g) => (g.id === goal.id ? goal : g)) : [...d.goals, goal],
     }));
-    router.back();
+    goBack('/goals');
   }
 
   function togglePause() {
@@ -59,7 +60,7 @@ export default function GoalEditScreen() {
       ...d,
       goals: d.goals.map((g) => (g.id === existing.id ? { ...g, paused: !g.paused } : g)),
     }));
-    router.back();
+    goBack('/goals');
   }
 
   async function remove() {
@@ -71,7 +72,7 @@ export default function GoalEditScreen() {
       goals: d.goals.filter((g) => g.id !== existing.id),
       ticks: d.ticks.filter((t) => t.goalId !== existing.id),
     }));
-    router.back();
+    goBack('/goals');
   }
 
   return (
@@ -112,7 +113,7 @@ export default function GoalEditScreen() {
 
         {error ? <Text style={{ color: c.danger }}>{error}</Text> : null}
         <Button label="Save" onPress={save} />
-        <Button label="Cancel" kind="secondary" onPress={() => router.back()} />
+        <Button label="Cancel" kind="secondary" onPress={() => goBack('/goals')} />
       </Card>
 
       {existing ? (

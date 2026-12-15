@@ -1,4 +1,4 @@
-import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
+import { createAudioPlayer, setAudioModeAsync, type AudioPlayer, type AudioStatus } from 'expo-audio';
 import type { MixEntry } from '../../storage/types';
 
 type Listener = () => void;
@@ -14,6 +14,11 @@ export class MixPlayer {
   private playing = false;
   private fadeTimer: ReturnType<typeof setInterval> | null = null;
   private lockScreenPlayer: AudioPlayer | null = null;
+  private lockScreenSubscription: { remove: () => void } | null = null;
+  /** The last `playing` value the lock-screen player reported, or null before its first report. */
+  private lockScreenReported: boolean | null = null;
+  /** True when the media notification stopped the mix, so its controls stay up with a Play button. */
+  private pausedFromNotification = false;
   private listeners = new Set<Listener>();
 
   constructor(private resolveSource: (soundId: string) => number | null) {}
@@ -46,9 +51,9 @@ export class MixPlayer {
     const wanted = new Set(mix.map((e) => e.soundId));
     for (const [id, player] of this.players) {
       if (!wanted.has(id)) {
+        if (player === this.lockScreenPlayer) this.detachLockScreen();
         player.pause();
         player.remove();
-        if (player === this.lockScreenPlayer) this.lockScreenPlayer = null;
         this.players.delete(id);
         this.volumes.delete(id);
       }
@@ -56,22 +61,26 @@ export class MixPlayer {
     for (const id of [...this.failed]) if (!wanted.has(id)) this.failed.delete(id);
     for (const entry of mix) {
       let player = this.players.get(entry.soundId);
-      if (!player && !this.failed.has(entry.soundId)) {
-        player = this.create(entry.soundId) ?? undefined;
-        if (player && this.playing) player.play();
-      }
+      const isNew = !player && !this.failed.has(entry.soundId);
+      if (isNew) player = this.create(entry.soundId) ?? undefined;
       if (player) {
         player.volume = entry.volume;
         this.volumes.set(entry.soundId, entry.volume);
+        // A sound added while the mix plays starts at its own volume, never at full volume.
+        if (isNew && this.playing) player.play();
       }
     }
-    if (this.players.size === 0) this.playing = false;
-    this.updateLockScreen();
+    if (this.players.size === 0) {
+      this.playing = false;
+      this.pausedFromNotification = false;
+    }
+    this.updateLockScreen(true);
     this.emit();
   }
 
   play(): void {
     this.cancelFade();
+    this.pausedFromNotification = false;
     if (this.players.size === 0) return;
     for (const [id, player] of this.players) {
       player.volume = this.volumes.get(id) ?? player.volume;
@@ -83,7 +92,13 @@ export class MixPlayer {
   }
 
   stop(): void {
+    this.halt(false);
+  }
+
+  /** Pauses every sound. `fromNotification` keeps the media notification up, paused, so it can play the mix again. */
+  private halt(fromNotification: boolean): void {
     this.cancelFade();
+    this.pausedFromNotification = fromNotification;
     for (const [id, player] of this.players) {
       player.pause();
       player.volume = this.volumes.get(id) ?? player.volume;
@@ -96,7 +111,11 @@ export class MixPlayer {
   /** Lowers every sound to silence over `ms`, then stops and puts the volumes back. */
   fadeOut(ms: number): Promise<void> {
     this.cancelFade();
-    if (!this.playing) return Promise.resolve();
+    if (!this.playing) {
+      // Already paused from the media notification: the mix is over, so take the notification down too.
+      if (this.pausedFromNotification) this.stop();
+      return Promise.resolve();
+    }
     const stepMs = 100;
     const steps = Math.max(1, Math.round(ms / stepMs));
     let step = 0;
@@ -135,14 +154,44 @@ export class MixPlayer {
   /**
    * Android needs one player shown in the media notification to keep playing for more than a few minutes.
    * Only touches the lock screen when the shown player changes, because each call rebuilds Android's media session.
+   * The notification's Pause and Play reach only that one player, so the mix listens to it and follows.
+   * `seedFromPlayer` starts from the player's current state; use it only when the mix itself has not
+   * just paused or played that player, because a late update from such a call would look like a change.
    */
-  private updateLockScreen(): void {
+  private updateLockScreen(seedFromPlayer = false): void {
     const first = this.players.values().next().value as AudioPlayer | undefined;
-    const wanted = this.playing && first ? first : null;
+    const wanted = (this.playing || this.pausedFromNotification) && first ? first : null;
     if (wanted === this.lockScreenPlayer) return;
     this.lockScreenPlayer?.clearLockScreenControls();
+    this.detachLockScreen();
+    if (!wanted) return;
     this.lockScreenPlayer = wanted;
-    wanted?.setActiveForLockScreen(true, { title: 'Mindfulness sounds' });
+    this.lockScreenReported = seedFromPlayer ? wanted.playing === true : null;
+    this.lockScreenSubscription = wanted.addListener('playbackStatusUpdate', (status) =>
+      this.onLockScreenStatus(wanted, status),
+    );
+    wanted.setActiveForLockScreen(true, { title: 'Mindfulness sounds' });
+  }
+
+  private detachLockScreen(): void {
+    this.lockScreenSubscription?.remove();
+    this.lockScreenSubscription = null;
+    this.lockScreenPlayer = null;
+    this.lockScreenReported = null;
+  }
+
+  /**
+   * Acts only on a change the player reports after it has been seen playing, so loading updates
+   * (which say "not playing" before the sound starts) and the echo of the mix's own pause before
+   * the subscription was renewed are ignored.
+   */
+  private onLockScreenStatus(player: AudioPlayer, status: AudioStatus): void {
+    if (player !== this.lockScreenPlayer) return;
+    const before = this.lockScreenReported;
+    this.lockScreenReported = status.playing;
+    if (before === null || before === status.playing) return;
+    if (!status.playing && this.playing) this.halt(true);
+    else if (status.playing && !this.playing) this.play();
   }
 
   private cancelFade(): void {

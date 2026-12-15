@@ -5,6 +5,7 @@ import { Body, Button, Card, Choice, Row, Screen, Title } from '../../src/ui/com
 import { useColors } from '../../src/theme/colors';
 import { useAppData } from '../../src/storage/DataProvider';
 import { notify } from '../../src/ui/dialog';
+import { useCurrentDate } from '../../src/ui/useCurrentDate';
 import { prepareEndBell } from '../../src/features/practice/endBell';
 import { parseMinutes } from '../../src/features/practice/minutes';
 import { knownOnly } from '../../src/features/sounds/mix';
@@ -21,6 +22,7 @@ function greeting(name: string, hour: number): string {
 export default function PracticeScreen() {
   const { data, update } = useAppData();
   const c = useColors();
+  const today = useCurrentDate();
   const saved = data.settings.defaultLength;
   const [choice, setChoice] = useState<LengthChoice>(PRESETS.includes(saved) ? saved : 'custom');
   const [customText, setCustomText] = useState(PRESETS.includes(saved) ? '' : String(saved));
@@ -74,7 +76,7 @@ export default function PracticeScreen() {
 
   return (
     <Screen>
-      <Title>{greeting(data.profile.name, new Date().getHours())}</Title>
+      <Title>{greeting(data.profile.name, today.getHours())}</Title>
       <Body muted>Choose a length and begin when you're ready.</Body>
 
       <Card>

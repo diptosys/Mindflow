@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { Body, Button, Card, Heading, ProgressBar, Screen, Title } from '../src/ui/components';
 import { useColors } from '../src/theme/colors';
 import { useAppData } from '../src/storage/DataProvider';
 import { confirm } from '../src/ui/dialog';
+import { goBack } from '../src/ui/goBack';
+import { useCurrentDate } from '../src/ui/useCurrentDate';
 import { newId } from '../src/storage/ids';
 import { useNow } from '../src/features/practice/useNow';
 import { ringBell } from '../src/features/practice/bell';
@@ -47,7 +49,7 @@ export default function SessionScreen() {
   const bellsOn = params.bells !== '0';
   const mixOn = params.mix === '1';
 
-  const { data, update } = useAppData();
+  const { update } = useAppData();
   const c = useColors();
   const [timer, setTimer] = useState<TimerState>(() => startTimer(Date.now(), minutes));
   const [stage, setStage] = useState<Stage>('running');
@@ -59,13 +61,17 @@ export default function SessionScreen() {
   const stageRef = useRef<Stage>('running');
   const notificationRef = useRef<string | null>(null);
 
+  // Counts reschedule calls, so a call that finishes after a newer one (or after the end) drops its notification.
+  const rescheduleGenRef = useRef(0);
+
   async function reschedule(t: TimerState) {
+    const gen = ++rescheduleGenRef.current;
     await cancelEndBell(notificationRef.current);
     notificationRef.current = null;
-    if (!bellsOn || isPaused(t)) return;
+    if (!bellsOn || isPaused(t) || gen !== rescheduleGenRef.current) return;
     const id = await scheduleEndBell(endsAt(t, Date.now()));
-    // The session may have ended while scheduling.
-    if (stageRef.current !== 'running') await cancelEndBell(id);
+    // A pause, resume or end may have happened while scheduling.
+    if (gen !== rescheduleGenRef.current || stageRef.current !== 'running') await cancelEndBell(id);
     else notificationRef.current = id;
   }
 
@@ -138,7 +144,7 @@ export default function SessionScreen() {
   }
 
   if (stage === 'done') {
-    return <DoneView minutesToday={minutesToday(data.sessions, new Date())} />;
+    return <DoneView />;
   }
 
   const elapsed = elapsedMs(timer, now);
@@ -170,9 +176,10 @@ export default function SessionScreen() {
   );
 }
 
-function DoneView({ minutesToday: today }: { minutesToday: number }) {
+function DoneView() {
   const { data } = useAppData();
-  const now = new Date();
+  const now = useCurrentDate();
+  const today = minutesToday(data.sessions, now);
   const goals = data.goals.filter((g) => !g.paused && g.kind !== 'custom');
   const fade = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -196,7 +203,7 @@ function DoneView({ minutesToday: today }: { minutesToday: number }) {
             </Card>
           );
         })}
-        <Button label="Done" onPress={() => router.back()} />
+        <Button label="Done" onPress={() => goBack('/')} />
       </Animated.View>
     </Screen>
   );

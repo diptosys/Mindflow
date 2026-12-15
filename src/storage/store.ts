@@ -4,6 +4,8 @@ import { defaultData } from './defaults';
 import { isAppData } from './validate';
 
 export const STORAGE_KEY = 'mindfulness:data:v1';
+/** Where unreadable saved data is copied, so the first change after starting fresh doesn't lose it for good. */
+export const UNREADABLE_KEY = `${STORAGE_KEY}.unreadable`;
 
 export interface LoadResult {
   data: AppData;
@@ -24,6 +26,11 @@ export async function loadData(): Promise<LoadResult> {
     if (isAppData(parsed)) return { data: parsed, recovered: false };
   } catch {
     // fall through to recovery
+  }
+  try {
+    await AsyncStorage.setItem(UNREADABLE_KEY, raw);
+  } catch {
+    // The copy is a courtesy; starting fresh still works without it.
   }
   return { data: defaultData(), recovered: true };
 }

@@ -55,7 +55,7 @@ function isMixEntry(x: unknown): boolean {
   return isObj(x) && isStr(x.soundId) && isNum(x.volume) && x.volume >= 0 && x.volume <= 1;
 }
 
-/** True when x has exactly the shape of AppData. Used for saved data and for backup files. */
+/** True when x has every field of AppData with the right types. Extra keys are allowed. Used for saved data and for backup files. */
 export function isAppData(x: unknown): x is AppData {
   return (
     isObj(x) &&

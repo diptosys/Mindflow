@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { Body, Button, Card, Heading, ProgressBar, Screen, Title } from '../../src/ui/components';
 import { useColors } from '../../src/theme/colors';
 import { useAppData } from '../../src/storage/DataProvider';
+import { useCurrentDate } from '../../src/ui/useCurrentDate';
 import { goalProgress, progressLabel } from '../../src/features/goals/progress';
 import { displayTitle } from '../../src/features/goals/labels';
 import type { Goal } from '../../src/storage/types';
@@ -12,7 +13,7 @@ const PERIOD_NAMES = { daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly' } as
 export default function GoalsScreen() {
   const { data, update } = useAppData();
   const c = useColors();
-  const now = new Date();
+  const now = useCurrentDate();
   const active = data.goals.filter((g) => !g.paused);
   const paused = data.goals.filter((g) => g.paused);
 

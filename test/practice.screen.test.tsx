@@ -1,3 +1,4 @@
+import { AppState } from 'react-native';
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import { ringBell } from '../src/features/practice/bell';
 
@@ -25,7 +26,7 @@ describe('Practice', () => {
     await fireEvent.press(screen.getByText('Start'));
     expect(await screen.findByText('Breathe in')).toBeTruthy();
 
-    // Jump well past the end without the per-second timer running in between, as in a background tab.
+    // Jump well past the end without the session's 50 ms refresh running in between, as in a background tab.
     await act(async () => {
       jest.setSystemTime(Date.now() + 10 * 60_000);
       jest.advanceTimersByTime(100);
@@ -47,5 +48,30 @@ describe('Practice', () => {
     await fireEvent.press(await screen.findByText('Custom'));
     await fireEvent.changeText(screen.getByLabelText('Custom length in minutes'), '75');
     expect(screen.getByText('Enter a whole number of minutes from 1 to 60.')).toBeTruthy();
+  });
+
+  it('reads the time again when the app comes back to the foreground', async () => {
+    jest.setSystemTime(new Date(2026, 11, 15, 9, 0));
+    await renderRouter('./app', { initialUrl: '/' });
+    expect(await screen.findByText('Good morning')).toBeTruthy();
+
+    jest.setSystemTime(new Date(2026, 11, 15, 20, 0));
+    await act(async () => {
+      for (const [event, listener] of jest.mocked(AppState.addEventListener).mock.calls) {
+        if (event === 'change') listener('active');
+      }
+    });
+    expect(await screen.findByText('Good evening')).toBeTruthy();
+  });
+
+  it('reads the time again when the tab is opened again', async () => {
+    jest.setSystemTime(new Date(2026, 11, 15, 9, 0));
+    await renderRouter('./app', { initialUrl: '/' });
+    expect(await screen.findByText('Good morning')).toBeTruthy();
+
+    await fireEvent.press(screen.getAllByText('Goals')[0]);
+    jest.setSystemTime(new Date(2026, 11, 15, 20, 0));
+    await fireEvent.press(screen.getAllByText('Practice')[0]);
+    expect(await screen.findByText('Good evening')).toBeTruthy();
   });
 });
