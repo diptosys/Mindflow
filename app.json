@@ -32,7 +32,13 @@
           "enableBackgroundPlayback": true
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-notifications",
+        {
+          "sounds": ["./assets/bells/bell.wav"]
+        }
+      ]
     ],
     "scheme": "mindfulness",
     "experiments": {
