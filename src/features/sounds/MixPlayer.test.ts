@@ -76,6 +76,17 @@ describe('MixPlayer', () => {
     expect(create.mock.results[1].value.setActiveForLockScreen).not.toHaveBeenCalled();
   });
 
+  it('does not reset the lock-screen controls when the same mix is applied again while playing', () => {
+    const mp = newPlayer();
+    mp.apply([{ soundId: 'rain', volume: 0.4 }, { soundId: 'birds', volume: 0.8 }]);
+    mp.play();
+    mp.apply([{ soundId: 'rain', volume: 0.5 }, { soundId: 'birds', volume: 0.8 }]);
+    mp.apply([{ soundId: 'rain', volume: 0.6 }, { soundId: 'birds', volume: 0.8 }]);
+    const rain = create.mock.results[0].value;
+    expect(rain.setActiveForLockScreen).toHaveBeenCalledTimes(1);
+    expect(rain.clearLockScreenControls).not.toHaveBeenCalled();
+  });
+
   it('fades out, stops and restores volumes', async () => {
     jest.useFakeTimers();
     const mp = newPlayer();

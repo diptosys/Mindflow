@@ -13,6 +13,7 @@ export class MixPlayer {
   private failed = new Set<string>();
   private playing = false;
   private fadeTimer: ReturnType<typeof setInterval> | null = null;
+  private lockScreenPlayer: AudioPlayer | null = null;
   private listeners = new Set<Listener>();
 
   constructor(private resolveSource: (soundId: string) => number | null) {}
@@ -47,6 +48,7 @@ export class MixPlayer {
       if (!wanted.has(id)) {
         player.pause();
         player.remove();
+        if (player === this.lockScreenPlayer) this.lockScreenPlayer = null;
         this.players.delete(id);
         this.volumes.delete(id);
       }
@@ -130,13 +132,17 @@ export class MixPlayer {
     }
   }
 
-  /** Android needs one player shown in the media notification to keep playing for more than a few minutes. */
+  /**
+   * Android needs one player shown in the media notification to keep playing for more than a few minutes.
+   * Only touches the lock screen when the shown player changes, because each call rebuilds Android's media session.
+   */
   private updateLockScreen(): void {
     const first = this.players.values().next().value as AudioPlayer | undefined;
-    for (const player of this.players.values()) {
-      if (player !== first || !this.playing) player.clearLockScreenControls();
-    }
-    if (first && this.playing) first.setActiveForLockScreen(true, { title: 'Mindfulness sounds' });
+    const wanted = this.playing && first ? first : null;
+    if (wanted === this.lockScreenPlayer) return;
+    this.lockScreenPlayer?.clearLockScreenControls();
+    this.lockScreenPlayer = wanted;
+    wanted?.setActiveForLockScreen(true, { title: 'Mindfulness sounds' });
   }
 
   private cancelFade(): void {
