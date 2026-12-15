@@ -7,6 +7,8 @@ import { useAppData } from '../../src/storage/DataProvider';
 import { notify } from '../../src/ui/dialog';
 import { prepareEndBell } from '../../src/features/practice/endBell';
 import { parseMinutes } from '../../src/features/practice/minutes';
+import { knownOnly } from '../../src/features/sounds/mix';
+import { SOUND_IDS } from '../../src/features/sounds/catalog';
 
 const PRESETS = [5, 10, 15, 20];
 type LengthChoice = number | 'custom';
@@ -39,7 +41,7 @@ export default function PracticeScreen() {
   useEffect(() => setBells(data.settings.bellsOn), [data.settings.bellsOn]);
 
   const minutes = choice === 'custom' ? parseMinutes(customText) : choice;
-  const hasMix = data.lastMix.length > 0;
+  const hasMix = knownOnly(data.lastMix, SOUND_IDS).length > 0;
 
   async function start() {
     if (minutes === null || starting) return;

@@ -34,7 +34,7 @@ import { mixPlayer } from '../src/features/sounds/mixPlayerInstance';
 import { goalProgress, progressLabel } from '../src/features/goals/progress';
 import { displayTitle } from '../src/features/goals/labels';
 
-/** If the app only notices the end this late, the backup notification has already rung, so it doesn't ring again. */
+/** If the app only notices the end this late and a backup notification was armed, that notification has already rung, so the app doesn't ring again. */
 const LATE_BELL_MS = 3000;
 const FADE_MS = 5000;
 
@@ -74,11 +74,13 @@ export default function SessionScreen() {
     stageRef.current = 'done';
     const at = Date.now();
     const t = timerRef.current;
+    const backupArmed = notificationRef.current !== null;
     cancelEndBell(notificationRef.current);
     notificationRef.current = null;
 
-    const finishedLate = completed && lateByMs(t, at) > LATE_BELL_MS;
-    if (bellsOn && !finishedLate) ringBell();
+    // Skip the app's bell only when a backup notification was armed and has already rung.
+    const backupRang = completed && backupArmed && lateByMs(t, at) > LATE_BELL_MS;
+    if (bellsOn && !backupRang) ringBell();
     if (mixOn) mixPlayer.fadeOut(FADE_MS);
 
     if (shouldSave(t, at, completed)) {

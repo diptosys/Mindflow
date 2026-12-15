@@ -1,4 +1,7 @@
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { ringBell } from '../src/features/practice/bell';
+
+jest.mock('../src/features/practice/bell', () => ({ ringBell: jest.fn() }));
 
 describe('Practice', () => {
   it('runs a session to the end and saves it', async () => {
@@ -13,6 +16,23 @@ describe('Practice', () => {
     });
     expect(await screen.findByText('Well done')).toBeTruthy();
     expect(screen.getByText('You have practised 5 minutes today.')).toBeTruthy();
+  });
+
+  it('rings the end bell when the end is noticed late and no backup notification could ring', async () => {
+    jest.mocked(ringBell).mockClear();
+    await renderRouter('./app', { initialUrl: '/' });
+    await fireEvent.press(await screen.findByText('5 min'));
+    await fireEvent.press(screen.getByText('Start'));
+    expect(await screen.findByText('Breathe in')).toBeTruthy();
+
+    // Jump well past the end without the per-second timer running in between, as in a background tab.
+    await act(async () => {
+      jest.setSystemTime(Date.now() + 10 * 60_000);
+      jest.advanceTimersByTime(100);
+    });
+    expect(await screen.findByText('Well done')).toBeTruthy();
+    // The start bell and the end bell.
+    expect(ringBell).toHaveBeenCalledTimes(2);
   });
 
   it('shows the guide when it is switched on', async () => {

@@ -35,10 +35,13 @@ export async function prepareEndBell(): Promise<boolean> {
   }
 }
 
-/** Schedules the backup bell for `at` (ms since 1970). Resolves to an id for cancelEndBell, or null. */
+/** Schedules the backup bell for `at` (ms since 1970). Resolves to an id for cancelEndBell, or null if no backup bell can ring. */
 export async function scheduleEndBell(at: number): Promise<string | null> {
   if (!supported) return null;
   try {
+    // Without permission, Android drops the notification, so nothing is scheduled.
+    const permission = await Notifications.getPermissionsAsync();
+    if (!permission.granted) return null;
     return await Notifications.scheduleNotificationAsync({
       content: { title: 'Session complete', body: 'Your practice has finished.', sound: BELL_FILE },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL_ID },
