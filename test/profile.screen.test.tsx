@@ -10,9 +10,11 @@ describe('Profile', () => {
     expect(await screen.findByText(/, Dipto$/)).toBeTruthy();
   });
 
-  it('shows the sound credits', async () => {
+  it('shows the backup buttons and sound credits', async () => {
     await renderRouter('./app', { initialUrl: '/profile' });
-    expect(await screen.findByText('Sound credits')).toBeTruthy();
+    expect(await screen.findByText('Export backup')).toBeTruthy();
+    expect(screen.getByText('Import backup')).toBeTruthy();
+    expect(screen.getByText('Sound credits')).toBeTruthy();
   });
 
   it('uses the default length from Profile on the Practice tab', async () => {

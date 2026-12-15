@@ -1,11 +1,16 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Linking, Switch, TextInput } from 'react-native';
 import Constants from 'expo-constants';
 import { Body, Button, Card, Choice, Heading, Row, Screen, Title } from '../../src/ui/components';
 import { useColors } from '../../src/theme/colors';
 import { useAppData } from '../../src/storage/DataProvider';
+import { confirm, notify } from '../../src/ui/dialog';
 import { APP_NAME, REPO_URL, SUPPORT_URL } from '../../src/config';
-import { BELL, SOUNDS } from '../../src/features/sounds/catalog';
+import { exportBackup, pickBackupText } from '../../src/features/backup/backupIo';
+import { IMPORT_ERROR_MESSAGES, parseBackup } from '../../src/features/backup/backup';
+import { mixPlayer } from '../../src/features/sounds/mixPlayerInstance';
+import { knownOnly } from '../../src/features/sounds/mix';
+import { BELL, SOUNDS, SOUND_IDS } from '../../src/features/sounds/catalog';
 import type { ThemeChoice, WeekStart } from '../../src/storage/types';
 
 const THEMES: { label: string; value: ThemeChoice }[] = [
@@ -21,12 +26,54 @@ const WEEK_STARTS: { label: string; value: WeekStart }[] = [
 const LENGTHS = [5, 10, 15, 20].map((m) => ({ label: `${m} min`, value: m }));
 
 export default function ProfileScreen() {
-  const { data, update } = useAppData();
+  const { data, update, replaceAll } = useAppData();
   const c = useColors();
   const [name, setName] = useState(data.profile.name);
+  const [busy, setBusy] = useState(false);
+
+  // Keeps the box in step after an import replaces everything.
+  useEffect(() => setName(data.profile.name), [data.profile.name]);
 
   const setSettings = (patch: Partial<typeof data.settings>) =>
     update((d) => ({ ...d, settings: { ...d.settings, ...patch } }));
+
+  async function onExport() {
+    setBusy(true);
+    try {
+      await exportBackup(data);
+    } catch {
+      notify("Couldn't create the backup", 'Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onImport() {
+    setBusy(true);
+    try {
+      const text = await pickBackupText();
+      if (text === null) return;
+      const parsed = parseBackup(text);
+      if (!parsed.ok) {
+        notify("Couldn't import", IMPORT_ERROR_MESSAGES[parsed.reason]);
+        return;
+      }
+      const ok = await confirm(
+        'Replace everything?',
+        'Importing replaces all your goals, history, mix and settings on this device with the ones in the backup.',
+        'Replace',
+      );
+      if (!ok) return;
+      replaceAll(parsed.data);
+      mixPlayer.stop();
+      mixPlayer.apply(knownOnly(parsed.data.lastMix, SOUND_IDS));
+      notify('Import complete', 'Your backup has been restored.');
+    } catch {
+      notify("Couldn't import", "This file can't be read. Nothing was changed.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   const version = Constants.expoConfig?.version ?? '';
 
@@ -70,6 +117,15 @@ export default function ProfileScreen() {
             accessibilityLabel="Bells on by default"
           />
         </Row>
+      </Card>
+
+      <Card>
+        <Heading>Backup</Heading>
+        <Body muted>
+          Your data stays on this device. Save a backup file to move it to another device or keep it safe.
+        </Body>
+        <Button label="Export backup" onPress={onExport} disabled={busy} />
+        <Button label="Import backup" kind="secondary" onPress={onImport} disabled={busy} />
       </Card>
 
       <Card>
