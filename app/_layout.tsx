@@ -2,6 +2,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { DataProvider } from '../src/storage/DataProvider';
 import { useColors, useIsDark } from '../src/theme/colors';
+import { SoundsBootstrap } from '../src/features/sounds/SoundsBootstrap';
 
 function AppStack() {
   const c = useColors();
@@ -9,6 +10,7 @@ function AppStack() {
   return (
     <>
       <StatusBar style={dark ? 'light' : 'dark'} />
+      <SoundsBootstrap />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.background } }}>
         <Stack.Screen name="(tabs)" />
       </Stack>
