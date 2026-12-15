@@ -5,8 +5,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { Body, Button, Card, Screen, Title } from '../../src/ui/components';
 import { useColors } from '../../src/theme/colors';
 import { useAppData } from '../../src/storage/DataProvider';
-import { SOUNDS } from '../../src/features/sounds/catalog';
-import { MAX_MIX, setVolume, toggleSound } from '../../src/features/sounds/mix';
+import { SOUNDS, SOUND_IDS } from '../../src/features/sounds/catalog';
+import { MAX_MIX, knownOnly, setVolume, toggleSound } from '../../src/features/sounds/mix';
 import { mixPlayer, useMixFailed, useMixPlaying } from '../../src/features/sounds/mixPlayerInstance';
 
 export default function SoundsScreen() {
@@ -15,7 +15,7 @@ export default function SoundsScreen() {
   const playing = useMixPlaying();
   const failed = useMixFailed();
   const [message, setMessage] = useState('');
-  const mix = data.lastMix;
+  const mix = knownOnly(data.lastMix, SOUND_IDS);
 
   function toggle(soundId: string) {
     const result = toggleSound(mix, soundId);

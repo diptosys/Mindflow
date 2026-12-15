@@ -1,4 +1,7 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { defaultData } from '../src/storage/defaults';
+import { STORAGE_KEY } from '../src/storage/store';
 
 describe('Sounds tab', () => {
   it('starts with nothing selected', async () => {
@@ -19,5 +22,16 @@ describe('Sounds tab', () => {
 
     await fireEvent.press(screen.getByText('Play'));
     expect(screen.getByText('Stop')).toBeTruthy();
+  });
+
+  it('ignores a saved sound that is no longer in the list', async () => {
+    await (AsyncStorage as any).clear();
+    await AsyncStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ ...defaultData(), lastMix: [{ soundId: 'gone', volume: 0.5 }] }),
+    );
+    await renderRouter('./app', { initialUrl: '/sounds' });
+    expect(await screen.findByText('Nothing selected yet.')).toBeTruthy();
+    expect(screen.queryByText('Play')).toBeNull();
   });
 });
