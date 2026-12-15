@@ -1,0 +1,210 @@
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { Body, Button, Card, Heading, ProgressBar, Screen, Title } from '../src/ui/components';
+import { useColors } from '../src/theme/colors';
+import { useAppData } from '../src/storage/DataProvider';
+import { confirm } from '../src/ui/dialog';
+import { newId } from '../src/storage/ids';
+import { useNow } from '../src/features/practice/useNow';
+import { ringBell } from '../src/features/practice/bell';
+import { cancelEndBell, scheduleEndBell } from '../src/features/practice/endBell';
+import { minutesToday } from '../src/features/practice/minutes';
+import {
+  breathPhase,
+  circleScale,
+  elapsedMs,
+  endsAt,
+  formatClock,
+  guideStepIndex,
+  isFinished,
+  isPaused,
+  lateByMs,
+  MIN_COUNTED_MS,
+  pauseTimer,
+  remainingMs,
+  resumeTimer,
+  shouldSave,
+  startTimer,
+  toSession,
+  type TimerState,
+} from '../src/features/practice/timer';
+import { GUIDE_STEPS } from '../assets/guide/steps';
+import { mixPlayer } from '../src/features/sounds/mixPlayerInstance';
+import { goalProgress, progressLabel } from '../src/features/goals/progress';
+import { displayTitle } from '../src/features/goals/labels';
+
+/** If the app only notices the end this late, the backup notification has already rung, so it doesn't ring again. */
+const LATE_BELL_MS = 3000;
+const FADE_MS = 5000;
+
+type Stage = 'running' | 'done';
+
+export default function SessionScreen() {
+  const params = useLocalSearchParams<{ minutes?: string; guide?: string; bells?: string; mix?: string }>();
+  const minutes = Math.min(Math.max(Number(params.minutes) || 10, 1), 60);
+  const guideOn = params.guide === '1';
+  const bellsOn = params.bells !== '0';
+  const mixOn = params.mix === '1';
+
+  const { data, update } = useAppData();
+  const c = useColors();
+  const [timer, setTimer] = useState<TimerState>(() => startTimer(Date.now(), minutes));
+  const [stage, setStage] = useState<Stage>('running');
+  const now = useNow(stage === 'running' ? 50 : null);
+
+  // Refs hold the latest values for code that runs outside a render (timers, unmount).
+  const timerRef = useRef(timer);
+  timerRef.current = timer;
+  const stageRef = useRef<Stage>('running');
+  const notificationRef = useRef<string | null>(null);
+
+  async function reschedule(t: TimerState) {
+    await cancelEndBell(notificationRef.current);
+    notificationRef.current = null;
+    if (!bellsOn || isPaused(t)) return;
+    const id = await scheduleEndBell(endsAt(t, Date.now()));
+    // The session may have ended while scheduling.
+    if (stageRef.current !== 'running') await cancelEndBell(id);
+    else notificationRef.current = id;
+  }
+
+  function finish(completed: boolean) {
+    if (stageRef.current !== 'running') return;
+    stageRef.current = 'done';
+    const at = Date.now();
+    const t = timerRef.current;
+    cancelEndBell(notificationRef.current);
+    notificationRef.current = null;
+
+    const finishedLate = completed && lateByMs(t, at) > LATE_BELL_MS;
+    if (bellsOn && !finishedLate) ringBell();
+    if (mixOn) mixPlayer.fadeOut(FADE_MS);
+
+    if (shouldSave(t, at, completed)) {
+      const session = toSession(newId(), t, at, completed);
+      update((d) => ({ ...d, sessions: [...d.sessions, session] }));
+    }
+    setStage('done');
+  }
+
+  const mountedRef = useRef(false);
+
+  // Start: bell, mix and backup end bell.
+  useEffect(() => {
+    mountedRef.current = true;
+    if (bellsOn) ringBell();
+    if (mixOn) mixPlayer.play();
+    reschedule(timerRef.current);
+    return () => {
+      mountedRef.current = false;
+      // Leaving the screen any other way (for example Android's back button) ends the session.
+      // The check runs a moment later so React's development double mount doesn't end it.
+      setTimeout(() => {
+        if (!mountedRef.current) finish(false);
+      }, 0);
+    };
+    // Runs once for this session.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (stage === 'running' && isFinished(timer, now)) finish(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [now, stage, timer]);
+
+  function togglePause() {
+    const at = Date.now();
+    const next = isPaused(timer) ? resumeTimer(timer, at) : pauseTimer(timer, at);
+    setTimer(next);
+    timerRef.current = next;
+    if (mixOn) {
+      if (isPaused(next)) mixPlayer.stop();
+      else mixPlayer.play();
+    }
+    reschedule(next);
+  }
+
+  async function endEarly() {
+    const short = elapsedMs(timerRef.current, Date.now()) < MIN_COUNTED_MS;
+    const ok = await confirm(
+      'End this session?',
+      short ? "Sessions shorter than 1 minute aren't saved." : 'The time you have practised so far will be saved.',
+      'End',
+    );
+    if (ok) finish(false);
+  }
+
+  if (stage === 'done') {
+    return <DoneView minutesToday={minutesToday(data.sessions, new Date())} />;
+  }
+
+  const elapsed = elapsedMs(timer, now);
+  const breath = breathPhase(elapsed);
+  const scale = circleScale(breath);
+  const step = guideOn ? GUIDE_STEPS[guideStepIndex(elapsed, timer.plannedMs, GUIDE_STEPS.length)] : null;
+
+  return (
+    <Screen scroll={false}>
+      <View style={styles.center}>
+        <Text style={[styles.clock, { color: c.text }]} accessibilityLabel={`${formatClock(remainingMs(timer, now))} left`}>
+          {formatClock(remainingMs(timer, now))}
+        </Text>
+        <View style={styles.circleBox}>
+          <View
+            style={[styles.circle, { backgroundColor: c.track, borderColor: c.accent, transform: [{ scale }] }]}
+          />
+          <Text style={[styles.breath, { color: c.text }]}>
+            {isPaused(timer) ? 'Paused' : breath.phase === 'in' ? 'Breathe in' : 'Breathe out'}
+          </Text>
+        </View>
+        {step ? <Body>{step}</Body> : null}
+      </View>
+      <View style={styles.buttons}>
+        <Button label={isPaused(timer) ? 'Resume' : 'Pause'} kind="secondary" onPress={togglePause} />
+        <Button label="End" kind="danger" onPress={endEarly} />
+      </View>
+    </Screen>
+  );
+}
+
+function DoneView({ minutesToday: today }: { minutesToday: number }) {
+  const { data } = useAppData();
+  const now = new Date();
+  const goals = data.goals.filter((g) => !g.paused && g.kind !== 'custom');
+  const fade = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(fade, { toValue: 1, duration: 600, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
+  }, [fade]);
+
+  return (
+    <Screen>
+      <Animated.View style={{ opacity: fade, gap: 16 }}>
+        <Title>Well done</Title>
+        <Body>
+          You have practised {today} {today === 1 ? 'minute' : 'minutes'} today.
+        </Body>
+        {goals.map((g) => {
+          const p = goalProgress(g, data, now, data.settings.weekStart);
+          return (
+            <Card key={g.id}>
+              <Heading>{displayTitle(g)}</Heading>
+              <ProgressBar value={p.current / p.target} />
+              <Body muted>{p.done ? `Done: ${progressLabel(g, p)}` : progressLabel(g, p)}</Body>
+            </Card>
+          );
+        })}
+        <Button label="Done" onPress={() => router.back()} />
+      </Animated.View>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 24 },
+  clock: { fontSize: 48, fontVariant: ['tabular-nums'], fontWeight: '300' },
+  circleBox: { width: 260, height: 260, alignItems: 'center', justifyContent: 'center' },
+  circle: { position: 'absolute', width: 260, height: 260, borderRadius: 130, borderWidth: 2 },
+  breath: { fontSize: 20 },
+  buttons: { flexDirection: 'row', gap: 12, justifyContent: 'center', paddingBottom: 12 },
+});

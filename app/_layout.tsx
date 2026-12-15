@@ -13,6 +13,7 @@ function AppStack() {
       <SoundsBootstrap />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.background } }}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="session" options={{ gestureEnabled: false }} />
       </Stack>
     </>
   );

@@ -1,11 +1,120 @@
-import { Body, Screen, Title } from '../../src/ui/components';
+import { useEffect, useState } from 'react';
+import { Platform, Switch, Text, TextInput } from 'react-native';
+import { router } from 'expo-router';
+import { Body, Button, Card, Choice, Row, Screen, Title } from '../../src/ui/components';
+import { useColors } from '../../src/theme/colors';
+import { useAppData } from '../../src/storage/DataProvider';
+import { notify } from '../../src/ui/dialog';
+import { prepareEndBell } from '../../src/features/practice/endBell';
+import { parseMinutes } from '../../src/features/practice/minutes';
 
-// Placeholder until the Practice task replaces this screen.
+const PRESETS = [5, 10, 15, 20];
+type LengthChoice = number | 'custom';
+
+function greeting(name: string, hour: number): string {
+  const part = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  return name.trim() ? `${part}, ${name.trim()}` : part;
+}
+
 export default function PracticeScreen() {
+  const { data, update } = useAppData();
+  const c = useColors();
+  const saved = data.settings.defaultLength;
+  const [choice, setChoice] = useState<LengthChoice>(PRESETS.includes(saved) ? saved : 'custom');
+  const [customText, setCustomText] = useState(PRESETS.includes(saved) ? '' : String(saved));
+  const [guide, setGuide] = useState(data.settings.guideDefault);
+  const [bells, setBells] = useState(data.settings.bellsOn);
+  const [withMix, setWithMix] = useState(false);
+  const [starting, setStarting] = useState(false);
+
+  // Tabs stay mounted, so follow changes made in Profile or by the last session.
+  useEffect(() => {
+    if (PRESETS.includes(saved)) {
+      setChoice(saved);
+    } else {
+      setChoice('custom');
+      setCustomText(String(saved));
+    }
+  }, [saved]);
+  useEffect(() => setBells(data.settings.bellsOn), [data.settings.bellsOn]);
+
+  const minutes = choice === 'custom' ? parseMinutes(customText) : choice;
+  const hasMix = data.lastMix.length > 0;
+
+  async function start() {
+    if (minutes === null || starting) return;
+    setStarting(true);
+    try {
+      if (Platform.OS === 'android' && bells) {
+        const allowed = await prepareEndBell();
+        if (!allowed && !data.settings.endBellNoticeShown) {
+          notify(
+            'The end bell may be late with the screen off',
+            'Without notifications, Android can delay the end bell while your screen is locked. You can allow notifications for this app in your phone settings at any time.',
+          );
+          update((d) => ({ ...d, settings: { ...d.settings, endBellNoticeShown: true } }));
+        }
+      }
+      update((d) => ({ ...d, settings: { ...d.settings, defaultLength: minutes } }));
+      router.push({
+        pathname: '/session',
+        params: {
+          minutes: String(minutes),
+          guide: guide ? '1' : '0',
+          bells: bells ? '1' : '0',
+          mix: withMix && hasMix ? '1' : '0',
+        },
+      });
+    } finally {
+      setStarting(false);
+    }
+  }
+
   return (
     <Screen>
-      <Title>Practice</Title>
-      <Body muted>Coming soon.</Body>
+      <Title>{greeting(data.profile.name, new Date().getHours())}</Title>
+      <Body muted>Choose a length and begin when you're ready.</Body>
+
+      <Card>
+        <Choice<LengthChoice>
+          options={[...PRESETS.map((m) => ({ label: `${m} min`, value: m as LengthChoice })), { label: 'Custom', value: 'custom' }]}
+          value={choice}
+          onChange={setChoice}
+        />
+        {choice === 'custom' ? (
+          <>
+            <TextInput
+              value={customText}
+              onChangeText={setCustomText}
+              keyboardType="number-pad"
+              maxLength={2}
+              placeholder="Minutes (1 to 60)"
+              placeholderTextColor={c.muted}
+              accessibilityLabel="Custom length in minutes"
+              style={{ borderWidth: 1, borderColor: c.border, borderRadius: 10, padding: 10, color: c.text }}
+            />
+            {customText !== '' && minutes === null ? (
+              <Text style={{ color: c.danger }}>Enter a whole number of minutes from 1 to 60.</Text>
+            ) : null}
+          </>
+        ) : null}
+      </Card>
+
+      <Card>
+        <Row label="Written guide">
+          <Switch value={guide} onValueChange={setGuide} accessibilityLabel="Written guide" />
+        </Row>
+        <Row label="Bells">
+          <Switch value={bells} onValueChange={setBells} accessibilityLabel="Bells" />
+        </Row>
+        {hasMix ? (
+          <Row label="Use my current mix">
+            <Switch value={withMix} onValueChange={setWithMix} accessibilityLabel="Use my current mix" />
+          </Row>
+        ) : null}
+      </Card>
+
+      <Button label="Start" onPress={start} disabled={minutes === null || starting} />
     </Screen>
   );
 }
