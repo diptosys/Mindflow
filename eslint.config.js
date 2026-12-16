@@ -7,8 +7,4 @@ module.exports = defineConfig([
   {
     ignores: ['dist/*'],
   },
-  {
-    files: ['jest.setup.js', 'test/**'],
-    languageOptions: { globals: { jest: 'readonly', beforeEach: 'readonly' } },
-  },
 ]);

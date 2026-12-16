@@ -21,7 +21,6 @@ You need Node.js (LTS) and npm.
 
 ```bash
 npm ci
-npm test -- --ci          # run the tests
 npx expo start --web      # run the website locally
 ```
 
