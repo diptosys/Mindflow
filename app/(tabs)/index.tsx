@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Platform, Switch, Text, TextInput } from 'react-native';
+import { Platform, Switch } from 'react-native';
 import { router } from 'expo-router';
-import { Body, Button, Card, Choice, Row, Screen, Title } from '../../src/ui/components';
-import { useColors } from '../../src/theme/colors';
+import { Button, Card, Choice, Columns, ErrorText, Heading, PageHeader, Row, Screen, TextField } from '../../src/ui/components';
 import { useAppData } from '../../src/storage/DataProvider';
 import { notify } from '../../src/ui/dialog';
 import { useCurrentDate } from '../../src/ui/useCurrentDate';
@@ -21,7 +20,6 @@ function greeting(name: string, hour: number): string {
 
 export default function PracticeScreen() {
   const { data, update } = useAppData();
-  const c = useColors();
   const today = useCurrentDate();
   const saved = data.settings.defaultLength;
   const [choice, setChoice] = useState<LengthChoice>(PRESETS.includes(saved) ? saved : 'custom');
@@ -76,49 +74,53 @@ export default function PracticeScreen() {
 
   return (
     <Screen>
-      <Title>{greeting(data.profile.name, today.getHours())}</Title>
-      <Body muted>Choose a length and begin when you're ready.</Body>
+      <PageHeader title={greeting(data.profile.name, today.getHours())} subtitle="Choose a length and begin when you're ready." />
 
-      <Card>
-        <Choice<LengthChoice>
-          options={[...PRESETS.map((m) => ({ label: `${m} min`, value: m as LengthChoice })), { label: 'Custom', value: 'custom' }]}
-          value={choice}
-          onChange={setChoice}
-        />
-        {choice === 'custom' ? (
-          <>
-            <TextInput
-              value={customText}
-              onChangeText={setCustomText}
-              keyboardType="number-pad"
-              maxLength={2}
-              placeholder="Minutes (1 to 60)"
-              placeholderTextColor={c.muted}
-              accessibilityLabel="Custom length in minutes"
-              style={{ borderWidth: 1, borderColor: c.border, borderRadius: 10, padding: 10, color: c.text }}
+      <Columns
+        left={
+          <Card>
+            <Heading>Length</Heading>
+            <Choice<LengthChoice>
+              options={[...PRESETS.map((m) => ({ label: `${m} min`, value: m as LengthChoice })), { label: 'Custom', value: 'custom' }]}
+              value={choice}
+              onChange={setChoice}
             />
-            {customText !== '' && minutes === null ? (
-              <Text style={{ color: c.danger }}>Enter a whole number of minutes from 1 to 60.</Text>
+            {choice === 'custom' ? (
+              <>
+                <TextField
+                  value={customText}
+                  onChangeText={setCustomText}
+                  keyboardType="number-pad"
+                  maxLength={2}
+                  placeholder="Minutes (1 to 60)"
+                  accessibilityLabel="Custom length in minutes"
+                />
+                {customText !== '' && minutes === null ? (
+                  <ErrorText>Enter a whole number of minutes from 1 to 60.</ErrorText>
+                ) : null}
+              </>
             ) : null}
-          </>
-        ) : null}
-      </Card>
+          </Card>
+        }
+        right={
+          <Card>
+            <Heading>Options</Heading>
+            <Row label="Written guide" icon="text-box-outline">
+              <Switch value={guide} onValueChange={setGuide} accessibilityLabel="Written guide" />
+            </Row>
+            <Row label="Bells" icon="bell-outline">
+              <Switch value={bells} onValueChange={setBells} accessibilityLabel="Bells" />
+            </Row>
+            {hasMix ? (
+              <Row label="Use my current mix" icon="music-note">
+                <Switch value={withMix} onValueChange={setWithMix} accessibilityLabel="Use my current mix" />
+              </Row>
+            ) : null}
+          </Card>
+        }
+      />
 
-      <Card>
-        <Row label="Written guide">
-          <Switch value={guide} onValueChange={setGuide} accessibilityLabel="Written guide" />
-        </Row>
-        <Row label="Bells">
-          <Switch value={bells} onValueChange={setBells} accessibilityLabel="Bells" />
-        </Row>
-        {hasMix ? (
-          <Row label="Use my current mix">
-            <Switch value={withMix} onValueChange={setWithMix} accessibilityLabel="Use my current mix" />
-          </Row>
-        ) : null}
-      </Card>
-
-      <Button label="Start" onPress={start} disabled={minutes === null || starting} />
+      <Button label="Start" icon="play" onPress={start} disabled={minutes === null || starting} />
     </Screen>
   );
 }
