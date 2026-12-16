@@ -1,5 +1,5 @@
 import {
-  bestStreak, currentStreak, dayKey, daysInYear, dayTotals, monthWeeks, practiceYears, summary, weekdayLabels,
+  bestStreak, currentStreak, dayKey, daysInYear, dayTotals, monthWeeks, practiceYears, summary, weekdayLabels, describeDay,
 } from './streaks';
 
 const at = (y: number, m: number, d: number, minutes = 10) => ({
@@ -15,6 +15,12 @@ describe('streaks', () => {
 
   it('adds up the sessions of one day', () => {
     expect(totals.get('2026-01-01')).toEqual({ minutes: 15, sessions: 2 });
+  });
+
+  it('describes a day, and leaves out unreadable dates', () => {
+    expect(describeDay('2026-01-01', totals)).toBe('January 1, 2026: 15 minutes, 2 sessions');
+    expect(describeDay('2026-01-02', totals)).toBe('January 2, 2026: no practice');
+    expect(dayTotals([{ startedAt: 'nonsense', actualMinutes: 5 }]).size).toBe(0);
   });
 
   it('counts back from today, or from yesterday while today is empty', () => {

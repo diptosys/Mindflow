@@ -261,12 +261,13 @@ export function TextField({ style, onFocus, onBlur, ...props }: ComponentProps<t
   );
 }
 
-export function ProgressBar({ value }: { value: number }) {
+export function ProgressBar({ value, label }: { value: number; label?: string }) {
   const c = useColors();
   const pct = Math.round(Math.min(Math.max(value, 0), 1) * 100);
   return (
     <View
       accessibilityRole="progressbar"
+      accessibilityLabel={label}
       accessibilityValue={{ min: 0, max: 100, now: pct }}
       style={[styles.track, { backgroundColor: c.track }]}
     >

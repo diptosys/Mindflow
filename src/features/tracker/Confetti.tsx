@@ -21,12 +21,13 @@ export function Confetti({ onDone }: { onDone: () => void }) {
   useEffect(() => {
     let live = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let shower: Animated.CompositeAnimation | undefined;
     // Asked here, before anything moves, rather than assumed until the answer arrives.
     Promise.resolve(AccessibilityInfo.isReduceMotionEnabled()).then((reduced) => {
       if (!live) return;
       if (reduced) return onDone();
       setShown(true);
-      Animated.parallel(
+      shower = Animated.parallel(
         fall.map((value, i) =>
           Animated.timing(value, {
             toValue: 1,
@@ -36,12 +37,14 @@ export function Confetti({ onDone }: { onDone: () => void }) {
             useNativeDriver: true,
           }),
         ),
-      ).start();
+      );
+      shower.start();
       timer = setTimeout(onDone, DURATION_MS);
     });
     return () => {
       live = false;
       if (timer) clearTimeout(timer);
+      shower?.stop();
     };
   }, [fall, onDone]);
 

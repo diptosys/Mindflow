@@ -35,7 +35,7 @@ describe('Tracker tab', () => {
 
     await fireEvent.press(screen.getByText('Year'));
     expect(screen.getByLabelText('Previous year')).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText(/^January: \d+ days? practised$/));
+    await fireEvent.press(screen.getByLabelText(new RegExp(`^January ${year}: \\d+ days? practised$`)));
     expect(screen.getByText(`January ${year}`)).toBeTruthy();
 
     await fireEvent.press(screen.getByText('All years'));

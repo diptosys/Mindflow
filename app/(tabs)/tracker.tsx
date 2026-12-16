@@ -32,7 +32,11 @@ export default function TrackerScreen() {
   const weekStart = data.settings.weekStart;
   const [confetti, endConfetti] = useMilestoneConfetti(current);
 
-  const move = (months: number) => setChosen(new Date(shown.getFullYear(), shown.getMonth() + months, 1));
+  // Reaching this month, or trying to pass it, goes back to following today.
+  const move = (months: number) => {
+    const target = new Date(shown.getFullYear(), shown.getMonth() + months, 1);
+    setChosen(target >= new Date(today.getFullYear(), today.getMonth(), 1) ? null : target);
+  };
 
   return (
     <View style={styles.fill}>

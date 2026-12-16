@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import { useFocusEffect } from 'expo-router';
 import { useColors } from '../../theme/colors';
 import { space, type } from '../../theme/tokens';
 import { Body, Caption, Card, IconBadge } from '../../ui/components';
@@ -13,7 +14,9 @@ export function StreakCard({ current, best, practisedToday }: { current: number;
   const shown = useCountUp(current);
   const [pulse] = useState(() => new Animated.Value(1));
 
-  useEffect(() => {
+  // Only while the tab is in view.
+  useFocusEffect(
+    useCallback(() => {
     if (reduced || current === 0) return;
     const beat = (toValue: number) =>
       Animated.timing(pulse, { toValue, duration: 700, easing: Easing.inOut(Easing.quad), useNativeDriver: true });
@@ -23,7 +26,8 @@ export function StreakCard({ current, best, practisedToday }: { current: number;
       loop.stop();
       pulse.setValue(1);
     };
-  }, [pulse, reduced, current]);
+    }, [pulse, reduced, current]),
+  );
 
   return (
     <Card style={styles.card}>

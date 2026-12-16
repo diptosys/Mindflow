@@ -43,7 +43,10 @@ function shift(key: string, days: number): string {
 export function dayTotals(sessions: { startedAt: string; actualMinutes: number }[]): DayTotals {
   const totals = new Map<string, DayTotal>();
   for (const s of sessions) {
-    const key = dayKey(new Date(s.startedAt));
+    const started = new Date(s.startedAt);
+    // An unreadable date (from a hand-edited backup) is left out rather than breaking the calendar.
+    if (Number.isNaN(started.getTime())) continue;
+    const key = dayKey(started);
     const day = totals.get(key) ?? { minutes: 0, sessions: 0 };
     totals.set(key, { minutes: day.minutes + s.actualMinutes, sessions: day.sessions + 1 });
   }
@@ -114,6 +117,14 @@ export function practiceYears(totals: DayTotals, today: Date): number[] {
   const now = today.getFullYear();
   const first = Math.min(now, ...[...totals.keys()].map((k) => Number(k.slice(0, 4))));
   return Array.from({ length: now - first + 1 }, (_, i) => now - i);
+}
+
+/** "December 16, 2026: 10 minutes, 1 session", as read out and shown for a day. */
+export function describeDay(key: string, totals: DayTotals): string {
+  const [y, m, d] = key.split('-').map(Number);
+  const day = totals.get(key);
+  const what = day ? `${plural(day.minutes, 'minute')}, ${plural(day.sessions, 'session')}` : 'no practice';
+  return `${MONTH_NAMES[m - 1]} ${d}, ${y}: ${what}`;
 }
 
 export function plural(n: number, word: string): string {

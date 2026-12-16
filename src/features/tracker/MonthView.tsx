@@ -6,7 +6,7 @@ import { Body, Caption, Card } from '../../ui/components';
 import { PeriodNav, Stats } from './parts';
 import { PopIn } from './PopIn';
 import {
-  dayKey, keyOf, MONTH_NAMES, monthPrefix, monthWeeks, plural, summary, weekdayLabels, type DayTotals,
+  dayKey, describeDay, keyOf, MONTH_NAMES, monthPrefix, monthWeeks, summary, weekdayLabels, type DayTotals,
 } from './streaks';
 
 export function MonthView({
@@ -31,13 +31,6 @@ export function MonthView({
   // The tapped day while it is in this month, otherwise today when this month holds it.
   const selected = picked?.startsWith(prefix) ? picked : todayKey.startsWith(prefix) ? todayKey : null;
   const total = summary(totals, prefix);
-
-  const describe = (key: string) => {
-    const [y, m, d] = key.split('-').map(Number);
-    const day = totals.get(key);
-    const what = day ? `${plural(day.minutes, 'minute')}, ${plural(day.sessions, 'session')}` : 'no practice';
-    return `${MONTH_NAMES[m - 1]} ${d}, ${y}: ${what}`;
-  };
 
   return (
     <Card style={styles.card}>
@@ -68,24 +61,21 @@ export function MonthView({
                 <PopIn key={column} style={styles.cell} delay={(row * 7 + column) * 18}>
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={describe(key)}
+                    accessibilityLabel={describeDay(key, totals)}
                     accessibilityState={{ selected: key === selected }}
                     onPress={() => setPicked(key)}
-                    style={styles.press}
+                    // The tapped day is marked behind the circle, so fill still only means "practised".
+                    style={[styles.press, key === selected && { backgroundColor: c.accentSoft }]}
                   >
-                    <View
-                      style={[
-                        styles.day,
-                        practised && { backgroundColor: c.accent },
-                        key === selected && { backgroundColor: practised ? c.accent : c.accentSoft },
-                        { borderColor: isToday ? c.text : key === selected ? c.accent : 'transparent' },
-                      ]}
-                    >
-                      <Text
-                        style={[type.label, { color: practised ? c.accentText : key > todayKey ? c.muted : c.text }]}
-                      >
-                        {day}
-                      </Text>
+                    {/* Today has a ring set apart from the circle, visible whether or not it is filled. */}
+                    <View style={[styles.ring, { borderColor: isToday ? c.accent : 'transparent' }]}>
+                      <View style={[styles.day, practised && { backgroundColor: c.accent }]}>
+                        <Text
+                          style={[type.label, { color: practised ? c.accentText : key > todayKey ? c.muted : c.text }]}
+                        >
+                          {day}
+                        </Text>
+                      </View>
                     </View>
                   </Pressable>
                 </PopIn>
@@ -94,7 +84,7 @@ export function MonthView({
           </View>
         ))}
       </View>
-      {selected ? <Body>{describe(selected)}</Body> : <Body muted>Tap a day to see it.</Body>}
+      {selected ? <Body>{describeDay(selected, totals)}</Body> : <Body muted>Tap a day to see it.</Body>}
       <Stats
         items={[
           { value: total.days, label: 'days' },
@@ -111,11 +101,24 @@ const styles = StyleSheet.create({
   card: { paddingHorizontal: space.sm },
   week: { flexDirection: 'row' },
   cell: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  press: { alignSelf: 'stretch', minHeight: TOUCH, alignItems: 'center', justifyContent: 'center' },
-  day: {
+  press: {
+    alignSelf: 'stretch',
+    minHeight: TOUCH,
+    borderRadius: radius.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  ring: {
     width: TOUCH - space.xs,
     height: TOUCH - space.xs,
     borderWidth: 2,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  day: {
+    width: TOUCH - space.md,
+    height: TOUCH - space.md,
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',

@@ -13,7 +13,7 @@ export function AllYearsView({ totals, today }: { totals: DayTotals; today: Date
           <PopIn key={year} delay={i * 90}>
             <View style={styles.year}>
               <Heading>{String(year)}</Heading>
-              <ProgressBar value={total.days / daysInYear(year)} />
+              <ProgressBar value={total.days / daysInYear(year)} label={`Share of ${year} practised`} />
               <Caption>
                 {plural(total.days, 'day')} · {plural(total.minutes, 'minute')} · best streak{' '}
                 {plural(bestStreak(totals, String(year)), 'day')}
