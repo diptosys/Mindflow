@@ -1,37 +1,98 @@
-# Mindflow - Meditation App
+<div align="center">
 
-A simple, free app for daily mindfulness practice, for Android and the web.
+<img src="docs/readme/banner.png" alt="Mindflow: free, private mindfulness for Android" width="100%">
 
-- **Practice:** a timer with a breathing circle, an optional written guide and bells.
-- **Sounds:** mix up to 3 calming sounds, each with its own volume. They keep playing with the screen locked on Android.
-- **Goals:** daily, weekly and monthly goals, filled in from your practice or ticked off by hand.
-- **Tracker:** a calendar of the days you practised, with your current and best streak, by month, year and all years.
-- **Profile:** your name, theme, defaults, and a backup file you can export and import.
+[![Latest release](https://img.shields.io/github/v/release/diptosys/Mindflow?label=release&color=356B5D)](https://github.com/diptosys/Mindflow/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/diptosys/Mindflow/total?color=356B5D)](https://github.com/diptosys/Mindflow/releases)
+[![Stars](https://img.shields.io/github/stars/diptosys/Mindflow?style=flat&color=356B5D)](https://github.com/diptosys/Mindflow)
+[![Forks](https://img.shields.io/github/forks/diptosys/Mindflow?style=flat&color=356B5D)](https://github.com/diptosys/Mindflow/forks)
+[![MIT licence](https://img.shields.io/badge/licence-MIT-356B5D)](LICENSE)
 
-No ads, no account, no tracking. Everything stays on your device.
+**A calm, simple app for daily mindfulness. No ads, no account, no tracking.**
 
-## Install
+[![Download the APK](https://img.shields.io/badge/Download_APK-Android-356B5D?style=for-the-badge&logo=android&logoColor=white)](https://github.com/diptosys/Mindflow/releases/latest)
+[![Star on GitHub](https://img.shields.io/badge/Star_on-GitHub-24312C?style=for-the-badge&logo=github&logoColor=white)](https://github.com/diptosys/Mindflow)
+[![Fork the project](https://img.shields.io/badge/Fork-the_project-24312C?style=for-the-badge&logo=git&logoColor=white)](https://github.com/diptosys/Mindflow/fork)
 
-- **Android:** download the APK from the latest [release](../../releases) and open it on your phone.
-- **Web:** open the website linked in this repository's About section.
+</div>
+
+## Screenshots
+
+<div align="center">
+
+<img src="docs/readme/screens-light.png" alt="The Practice, Sounds, Goals, Tracker and Profile screens in the light theme" width="100%">
+
+<img src="docs/readme/screens-dark.png" alt="The same five screens in the dark theme" width="100%">
+
+<sub>Taken from the web build of the app, filled with sample data.</sub>
+
+</div>
+
+## Features
+
+| Tab | What you get |
+|---|---|
+| 🫧 **Practice** | A timer with a breathing circle, an optional written guide and bells. |
+| 🌧️ **Sounds** | Mix up to 3 calming sounds, each with its own volume. They keep playing with the screen locked. |
+| 🎯 **Goals** | Daily, weekly and monthly goals, filled in from your practice or ticked off by hand. |
+| 🔥 **Tracker** | A calendar of the days you practised, with current and best streaks by month, year and all years. |
+| 👤 **Profile** | Your name, theme and defaults, plus a backup file you can export and import. |
+
+## Private by design
+
+Mindflow has no ads, no sign-in and no analytics. What you record stays on your device. To move it to another phone, export a backup from **Profile** and import it there.
+
+## Install on Android
+
+1. Open the [latest release](https://github.com/diptosys/Mindflow/releases/latest) on your phone and download the `.apk` file.
+2. Open the file. If Android asks, allow your browser or file manager to install unknown apps.
+3. Tap **Install**, then open Mindflow.
+
+Each release's notes list the file's SHA-256, so you can check your download.
 
 ## Build it yourself
 
-You need Node.js (LTS) and npm.
+Built with [Expo](https://expo.dev), React Native, Expo Router and TypeScript. You need Node.js (LTS) and npm.
 
 ```bash
+git clone https://github.com/diptosys/Mindflow.git
+cd Mindflow
 npm ci
-npx expo start --web      # run the website locally
+npx expo start --web      # run it in your browser
 ```
 
-For Android you need a development build, made with EAS Build:
+For Android you need a development build, made with [EAS Build](https://docs.expo.dev/build/introduction/). In a fork, first remove `owner` and `extra.eas` from `app.json`, then link your own Expo project with `npx eas-cli@latest init`.
 
 ```bash
 npx eas-cli@latest build --profile development --platform android
 npx expo start            # then open the app installed from that build
 ```
 
+| Folder | What's in it |
+|---|---|
+| `app/` | Screens and navigation |
+| `src/features/` | Logic for practice, sounds, goals, tracker and backup |
+| `src/storage/` | The only code that reads or writes saved data |
+| `src/ui/`, `src/theme/` | Shared components and colours |
+| `assets/` | Icons, sounds and bells |
+
+## Contributing
+
+Ideas, bug reports and pull requests are welcome.
+
+1. [Open an issue](https://github.com/diptosys/Mindflow/issues) to report a problem or suggest a change.
+2. [Fork the project](https://github.com/diptosys/Mindflow/fork) and create a branch.
+3. Run `npm run lint`, `npx tsc --noEmit` and `npm run build`.
+4. Open a pull request.
+
+If Mindflow helps you take a quiet moment, **[give it a star](https://github.com/diptosys/Mindflow)** ⭐. It helps other people find it.
+
+## Author
+
+Made by **Dipto Barua** · [LinkedIn](https://www.linkedin.com/in/mohapurushh) · [Website](https://www.diptobarua.xyz/)
+
 ## Licences
 
 - Code: MIT, see [LICENSE](LICENSE).
-- Sounds: CC0, with sources listed in [CREDITS.md](CREDITS.md).
+- Sounds: CC0 (public domain), with sources listed in [CREDITS.md](CREDITS.md).
+- Font: Nunito, SIL Open Font License 1.1.
