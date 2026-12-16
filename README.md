@@ -24,7 +24,7 @@
 
 <img src="docs/readme/screens-dark.png" alt="The same five screens in the dark theme" width="100%">
 
-<sub>Taken from the web build of the app, filled with sample data.</sub>
+<sub>Taken from the web build of the app, filled with sample data. Tap an image to enlarge it.</sub>
 
 </div>
 
@@ -35,12 +35,12 @@
 | 🫧 **Practice** | A timer with a breathing circle, an optional written guide and bells. |
 | 🌧️ **Sounds** | Mix up to 3 calming sounds, each with its own volume. They keep playing with the screen locked. |
 | 🎯 **Goals** | Daily, weekly and monthly goals, filled in from your practice or ticked off by hand. |
-| 🔥 **Tracker** | A calendar of the days you practised, with current and best streaks by month, year and all years. |
+| 🔥 **Tracker** | A calendar of the days you practised, by month, year and all years, with your current streak and your best, overall and for each year. |
 | 👤 **Profile** | Your name, theme and defaults, plus a backup file you can export and import. |
 
 ## Private by design
 
-Mindflow has no ads, no sign-in and no analytics. What you record stays on your device. To move it to another phone, export a backup from **Profile** and import it there.
+Mindflow has no ads, no sign-in and no analytics, and it sends your data nowhere. If Android's own backup is switched on, it may include the app's data in your Google account. To move it to another phone, export a backup from **Profile** and import it there.
 
 ## Install on Android
 
@@ -61,7 +61,7 @@ npm ci
 npx expo start --web      # run it in your browser
 ```
 
-For Android you need a development build, made with [EAS Build](https://docs.expo.dev/build/introduction/). In a fork, first remove `owner` and `extra.eas` from `app.json`, then link your own Expo project with `npx eas-cli@latest init`.
+For Android you need a development build, made with [EAS Build](https://docs.expo.dev/build/introduction/). In a fork, first remove `owner` and `extra.eas` from `app.json` and change `android.package`, then link your own Expo project with `npx eas-cli@latest init`.
 
 ```bash
 npx eas-cli@latest build --profile development --platform android
