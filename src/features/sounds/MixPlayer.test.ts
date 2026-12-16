@@ -205,6 +205,20 @@ describe('MixPlayer', () => {
       expect(mp.isPlaying()).toBe(true);
     });
 
+    it('keeps playing when a looping sound restarts on the website', () => {
+      // On the web, a loop jumping back to the start reports "not playing" while the sound plays on.
+      const mp = newPlayer();
+      mp.apply([{ soundId: 'rain', volume: 0.4 }, { soundId: 'birds', volume: 0.8 }]);
+      mp.play();
+      const rain = create.mock.results[0].value;
+      const birds = create.mock.results[1].value;
+      rain.playing = true;
+      rain.emitStatus({ playing: true });
+      rain.emitStatus({ playing: false });
+      expect(mp.isPlaying()).toBe(true);
+      expect(birds.pause).not.toHaveBeenCalled();
+    });
+
     it('ignores the late echo of its own pause after stopping and playing again', () => {
       const mp = newPlayer();
       mp.apply([{ soundId: 'rain', volume: 0.4 }]);
@@ -228,6 +242,7 @@ describe('MixPlayer', () => {
       mp.apply([{ soundId: 'birds', volume: 0.8 }]);
       expect(rain.listenerCount()).toBe(0);
       expect(birds.listenerCount()).toBe(1);
+      birds.playing = false; // the notification paused it
       birds.emitStatus({ playing: false });
       expect(mp.isPlaying()).toBe(false);
       mp.apply([]);

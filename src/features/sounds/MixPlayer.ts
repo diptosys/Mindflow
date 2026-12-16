@@ -187,11 +187,14 @@ export class MixPlayer {
    */
   private onLockScreenStatus(player: AudioPlayer, status: AudioStatus): void {
     if (player !== this.lockScreenPlayer) return;
+    // The website's status update guesses "not playing" whenever the time reads 0 or data is still loading,
+    // which happens each time a loop starts over. The player's own flag stays true until it is really paused.
+    const nowPlaying = status.playing || player.playing === true;
     const before = this.lockScreenReported;
-    this.lockScreenReported = status.playing;
-    if (before === null || before === status.playing) return;
-    if (!status.playing && this.playing) this.halt(true);
-    else if (status.playing && !this.playing) this.play();
+    this.lockScreenReported = nowPlaying;
+    if (before === null || before === nowPlaying) return;
+    if (!nowPlaying && this.playing) this.halt(true);
+    else if (nowPlaying && !this.playing) this.play();
   }
 
   private cancelFade(): void {
