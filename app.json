@@ -57,7 +57,8 @@
             "image": "./assets/logo/mark-dark.png"
           }
         }
-      ]
+      ],
+      "expo-asset"
     ],
     "scheme": "mindflow",
     "experiments": {
