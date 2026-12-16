@@ -10,7 +10,7 @@
 
 **A calm, simple app for daily mindfulness. No ads, no account, no tracking.**
 
-[![Download the APK](https://img.shields.io/badge/Download_APK-Android-356B5D?style=for-the-badge&logo=android&logoColor=white)](https://github.com/diptosys/Mindflow/releases/latest)
+[![Download the APK, version 1.0.1](https://img.shields.io/badge/Download_APK-v1.0.1-356B5D?style=for-the-badge&logo=android&logoColor=white)](https://github.com/diptosys/Mindflow/releases/download/v1.0.1/mindflow-1.0.1.apk)
 [![Star on GitHub](https://img.shields.io/badge/Star_on-GitHub-24312C?style=for-the-badge&logo=github&logoColor=white)](https://github.com/diptosys/Mindflow)
 [![Fork the project](https://img.shields.io/badge/Fork-the_project-24312C?style=for-the-badge&logo=git&logoColor=white)](https://github.com/diptosys/Mindflow/fork)
 
@@ -44,7 +44,7 @@ Mindflow has no ads, no sign-in and no analytics, and it sends your data nowhere
 
 ## Install on Android
 
-1. Open the [latest release](https://github.com/diptosys/Mindflow/releases/latest) on your phone and download the `.apk` file.
+1. On your phone, download [mindflow-1.0.1.apk](https://github.com/diptosys/Mindflow/releases/download/v1.0.1/mindflow-1.0.1.apk). Older versions and release notes are on the [releases page](https://github.com/diptosys/Mindflow/releases).
 2. Open the file. If Android asks, allow your browser or file manager to install unknown apps.
 3. Tap **Install**, then open Mindflow.
 
