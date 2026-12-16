@@ -23,6 +23,8 @@ export async function prepareEndBell(): Promise<boolean> {
   try {
     await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
       name: 'End of session bell',
+      // The export exists (the type check resolves it); the lint rule can't follow the package's re-exports.
+      // eslint-disable-next-line import/namespace
       importance: Notifications.AndroidImportance.HIGH,
       sound: BELL_FILE,
     });

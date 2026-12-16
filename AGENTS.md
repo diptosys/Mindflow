@@ -19,9 +19,11 @@ npm test -- --ci            # tests
 npx tsc --noEmit            # typecheck
 npx expo-doctor             # diagnose dependency and config issues
 npx expo install --fix      # fix incompatible package versions
+npm run lint                # ESLint (Expo's rules)
+npm run build               # build the website
 ```
 
-Run the tests (`npm test -- --ci`) and the typecheck (`npx tsc --noEmit`) before declaring any task done. No linter is set up.
+Run the tests (`npm test -- --ci`) and the typecheck (`npx tsc --noEmit`) before declaring any task done. Run `npm run lint` and `npm run build` too.
 
 ## Navigation & Routing
 

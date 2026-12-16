@@ -59,7 +59,6 @@ export default function SessionScreen() {
 
   // Refs hold the latest values for code that runs outside a render (timers, unmount).
   const timerRef = useRef(timer);
-  timerRef.current = timer;
   const stageRef = useRef<Stage>('running');
   const notificationRef = useRef<string | null>(null);
 

@@ -8,9 +8,9 @@ import { useWideScreen } from '../../src/ui/useWideScreen';
 
 /** Tab icon. The tab bar passes our own palette colours, which are always plain strings. */
 function tabIcon(name: IconName) {
-  return ({ color, size }: { color: ColorValue; size: number }) => (
-    <MaterialCommunityIcons name={name} size={size} color={typeof color === 'string' ? color : undefined} />
-  );
+  return function TabIcon({ color, size }: { color: ColorValue; size: number }) {
+    return <MaterialCommunityIcons name={name} size={size} color={typeof color === 'string' ? color : undefined} />;
+  };
 }
 
 export default function TabLayout() {

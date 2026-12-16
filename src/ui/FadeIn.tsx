@@ -1,11 +1,11 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Animated, Easing, type ViewStyle } from 'react-native';
 import { useReducedMotion } from './useReducedMotion';
 
 /** Fades its content in once, unless the device asks for less motion. */
 export function FadeIn({ children, style }: { children: React.ReactNode; style?: ViewStyle }) {
   const reduced = useReducedMotion();
-  const opacity = useRef(new Animated.Value(0)).current;
+  const [opacity] = useState(() => new Animated.Value(0));
   useEffect(() => {
     Animated.timing(opacity, {
       toValue: 1,

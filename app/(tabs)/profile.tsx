@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Linking } from 'react-native';
 import Constants from 'expo-constants';
 import { Body, Button, Caption, Card, Choice, Columns, Heading, PageHeader, Row, Screen, TextField, Toggle } from '../../src/ui/components';
@@ -30,7 +30,11 @@ export default function ProfileScreen() {
   const [busy, setBusy] = useState(false);
 
   // Keeps the box in step after an import replaces everything.
-  useEffect(() => setName(data.profile.name), [data.profile.name]);
+  const [seenName, setSeenName] = useState(data.profile.name);
+  if (data.profile.name !== seenName) {
+    setSeenName(data.profile.name);
+    setName(data.profile.name);
+  }
 
   const setSettings = (patch: Partial<typeof data.settings>) =>
     update((d) => ({ ...d, settings: { ...d.settings, ...patch } }));

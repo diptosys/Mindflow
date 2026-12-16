@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Platform } from 'react-native';
 import { router } from 'expo-router';
 import { Button, Card, Choice, Columns, ErrorText, Heading, PageHeader, Row, Screen, TextField, Toggle } from '../../src/ui/components';
@@ -30,15 +30,23 @@ export default function PracticeScreen() {
   const [starting, setStarting] = useState(false);
 
   // Tabs stay mounted, so follow changes made in Profile or by the last session.
-  useEffect(() => {
+  // Adjusted while rendering, which React prefers to setting state from an effect.
+  const [seenLength, setSeenLength] = useState(saved);
+  if (saved !== seenLength) {
+    setSeenLength(saved);
     if (PRESETS.includes(saved)) {
       setChoice(saved);
     } else {
       setChoice('custom');
       setCustomText(String(saved));
     }
-  }, [saved]);
-  useEffect(() => setBells(data.settings.bellsOn), [data.settings.bellsOn]);
+  }
+  const savedBells = data.settings.bellsOn;
+  const [seenBells, setSeenBells] = useState(savedBells);
+  if (savedBells !== seenBells) {
+    setSeenBells(savedBells);
+    setBells(savedBells);
+  }
 
   const minutes = choice === 'custom' ? parseMinutes(customText) : choice;
   const hasMix = knownOnly(data.lastMix, SOUND_IDS).length > 0;
