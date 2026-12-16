@@ -1,5 +1,5 @@
 import React, { useState, type ComponentProps } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ViewStyle } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useColors, type Palette } from '../theme/colors';
@@ -208,6 +208,22 @@ export function Row({ label, icon, children }: { label: string; icon?: IconName;
       <Text style={[type.body, styles.grow, { color: c.text }]}>{label}</Text>
       {children}
     </View>
+  );
+}
+
+export function Toggle({ label, value, onChange }: { label: string; value: boolean; onChange: (value: boolean) => void }) {
+  const c = useColors();
+  // react-native-web colours the "on" thumb with its own prop, which React Native's types don't list.
+  const webOnly = { activeThumbColor: c.accent };
+  return (
+    <Switch
+      value={value}
+      onValueChange={onChange}
+      accessibilityLabel={label}
+      trackColor={{ false: c.border, true: c.accentSoft }}
+      thumbColor={value ? c.accent : c.muted}
+      {...webOnly}
+    />
   );
 }
 

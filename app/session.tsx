@@ -161,8 +161,8 @@ export default function SessionScreen() {
           {formatClock(remainingMs(timer, now))}
         </Text>
         <View style={styles.circleBox}>
-          <View style={[styles.circle, styles.outerRing, { borderColor: c.border, transform: [{ scale }] }]} />
-          <View style={[styles.circle, styles.innerRing, { borderColor: c.border, transform: [{ scale }] }]} />
+          <View style={[styles.circle, styles.outerRing, { borderColor: c.accent, transform: [{ scale }] }]} />
+          <View style={[styles.circle, styles.innerRing, { borderColor: c.accent, transform: [{ scale }] }]} />
           <View style={[styles.circle, styles.core, { backgroundColor: c.accentSoft, borderColor: c.accent, transform: [{ scale }] }]} />
           <Text style={[type.heading, { color: c.text }]}>
             {isPaused(timer) ? 'Paused' : breath.phase === 'in' ? 'Breathe in' : 'Breathe out'}
@@ -221,8 +221,8 @@ const styles = StyleSheet.create({
   clock: { ...type.display, fontVariant: ['tabular-nums'] },
   circleBox: { width: CIRCLE, height: CIRCLE, alignItems: 'center', justifyContent: 'center' },
   circle: { position: 'absolute', borderRadius: radius.pill },
-  outerRing: { width: CIRCLE, height: CIRCLE, borderWidth: 1 },
-  innerRing: { width: CIRCLE - space.xl, height: CIRCLE - space.xl, borderWidth: 1 },
+  outerRing: { width: CIRCLE, height: CIRCLE, borderWidth: 1, opacity: 0.2 },
+  innerRing: { width: CIRCLE - space.xl, height: CIRCLE - space.xl, borderWidth: 1, opacity: 0.4 },
   core: { width: CIRCLE - space.xxl * 2, height: CIRCLE - space.xxl * 2, borderWidth: 2 },
   buttons: { flexDirection: 'row', gap: space.md, justifyContent: 'center', paddingBottom: space.md },
   done: { gap: space.lg },

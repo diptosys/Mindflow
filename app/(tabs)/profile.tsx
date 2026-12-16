@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Linking, Switch } from 'react-native';
+import { Linking } from 'react-native';
 import Constants from 'expo-constants';
-import { Body, Button, Caption, Card, Choice, Columns, Heading, PageHeader, Row, Screen, TextField } from '../../src/ui/components';
+import { Body, Button, Caption, Card, Choice, Columns, Heading, PageHeader, Row, Screen, TextField, Toggle } from '../../src/ui/components';
 import { useAppData } from '../../src/storage/DataProvider';
 import { confirm, notify } from '../../src/ui/dialog';
 import { APP_NAME, REPO_URL, SUPPORT_URL } from '../../src/config';
@@ -110,11 +110,11 @@ export default function ProfileScreen() {
               onChange={(defaultLength) => setSettings({ defaultLength })}
             />
             <Row label="Bells on by default">
-              <Switch
-                value={data.settings.bellsOn}
-                onValueChange={(bellsOn) => setSettings({ bellsOn })}
-                accessibilityLabel="Bells on by default"
-              />
+              <Toggle
+              label="Bells on by default"
+              value={data.settings.bellsOn}
+              onChange={(bellsOn) => setSettings({ bellsOn })}
+            />
             </Row>
           </Card>
           </>

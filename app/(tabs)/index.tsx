@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Platform, Switch } from 'react-native';
+import { Platform } from 'react-native';
 import { router } from 'expo-router';
-import { Button, Card, Choice, Columns, ErrorText, Heading, PageHeader, Row, Screen, TextField } from '../../src/ui/components';
+import { Button, Card, Choice, Columns, ErrorText, Heading, PageHeader, Row, Screen, TextField, Toggle } from '../../src/ui/components';
 import { useAppData } from '../../src/storage/DataProvider';
 import { notify } from '../../src/ui/dialog';
 import { useCurrentDate } from '../../src/ui/useCurrentDate';
@@ -106,14 +106,14 @@ export default function PracticeScreen() {
           <Card>
             <Heading>Options</Heading>
             <Row label="Written guide" icon="text-box-outline">
-              <Switch value={guide} onValueChange={setGuide} accessibilityLabel="Written guide" />
+              <Toggle label="Written guide" value={guide} onChange={setGuide} />
             </Row>
             <Row label="Bells" icon="bell-outline">
-              <Switch value={bells} onValueChange={setBells} accessibilityLabel="Bells" />
+              <Toggle label="Bells" value={bells} onChange={setBells} />
             </Row>
             {hasMix ? (
               <Row label="Use my current mix" icon="music-note">
-                <Switch value={withMix} onValueChange={setWithMix} accessibilityLabel="Use my current mix" />
+                <Toggle label="Use my current mix" value={withMix} onChange={setWithMix} />
               </Row>
             ) : null}
           </Card>
