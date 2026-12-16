@@ -24,8 +24,6 @@
 
 <img src="docs/readme/screens-dark.png" alt="The same five screens in the dark theme" width="100%">
 
-<sub>Taken from the web build of the app, filled with sample data. Tap an image to enlarge it.</sub>
-
 </div>
 
 ## Features
