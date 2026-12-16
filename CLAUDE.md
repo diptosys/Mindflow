@@ -1,4 +1,4 @@
-# Mindfulness app: rules for Claude Code
+# Mindflow app: rules for Claude Code
 
 @AGENTS.md
 

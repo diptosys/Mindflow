@@ -18,13 +18,13 @@ describe('backup', () => {
 
   it('writes the header', () => {
     const file = makeBackup(sampleData(), now);
-    expect(file.app).toBe('mindfulness-app');
+    expect(file.app).toBe('mindflow');
     expect(file.schemaVersion).toBe(SCHEMA_VERSION);
     expect(file.exportedAt).toBe(now.toISOString());
   });
 
   it('names the file with the local date', () => {
-    expect(backupFileName(now)).toBe('mindfulness-backup-2026-12-15.json');
+    expect(backupFileName(now)).toBe('mindflow-backup-2026-12-15.json');
   });
 
   it('turns away text that is not JSON', () => {

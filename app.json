@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Mindfulness",
-    "slug": "mindfulness-app",
+    "name": "Mindflow - Meditation App",
+    "slug": "mindflow",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -17,7 +17,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.mindfulness.dev",
+      "package": "com.dipto.mindflow",
       "permissions": [
         "android.permission.USE_EXACT_ALARM",
         "android.permission.SCHEDULE_EXACT_ALARM"
@@ -44,9 +44,9 @@
         }
       ]
     ],
-    "scheme": "mindfulness",
+    "scheme": "mindflow",
     "experiments": {
-      "baseUrl": "/mindfulness-app"
+      "baseUrl": "/mindflow"
     }
   }
 }

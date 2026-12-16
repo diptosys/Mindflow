@@ -1,7 +1,7 @@
 import type { AppData } from '../../storage/types';
 import { isAppData } from '../../storage/validate';
 
-export const BACKUP_APP_ID = 'mindfulness-app';
+export const BACKUP_APP_ID = 'mindflow';
 export const SCHEMA_VERSION = 1;
 
 export interface BackupFile {
@@ -29,12 +29,12 @@ export function backupText(data: AppData, now: Date): string {
   return JSON.stringify(makeBackup(data, now), null, 2);
 }
 
-/** e.g. mindfulness-backup-2026-12-15.json, using the local date. */
+/** e.g. mindflow-backup-2026-12-15.json, using the local date. */
 export function backupFileName(now: Date): string {
   const y = now.getFullYear();
   const m = String(now.getMonth() + 1).padStart(2, '0');
   const d = String(now.getDate()).padStart(2, '0');
-  return `mindfulness-backup-${y}-${m}-${d}.json`;
+  return `mindflow-backup-${y}-${m}-${d}.json`;
 }
 
 export function parseBackup(text: string): ParseResult {

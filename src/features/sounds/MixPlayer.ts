@@ -170,7 +170,7 @@ export class MixPlayer {
     this.lockScreenSubscription = wanted.addListener('playbackStatusUpdate', (status) =>
       this.onLockScreenStatus(wanted, status),
     );
-    wanted.setActiveForLockScreen(true, { title: 'Mindfulness sounds' });
+    wanted.setActiveForLockScreen(true, { title: 'Mindflow sounds' });
   }
 
   private detachLockScreen(): void {
