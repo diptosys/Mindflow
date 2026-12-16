@@ -28,7 +28,8 @@ export default function TabLayout() {
         tabBarLabelStyle: { fontFamily: fonts.semibold },
         tabBarStyle: [
           { backgroundColor: c.card, borderColor: c.border },
-          wide && { width: SIDEBAR_WIDTH, paddingTop: space.lg },
+          // The tab bar sets its own 360px minimum on the left, so both are needed.
+          wide && { width: SIDEBAR_WIDTH, minWidth: SIDEBAR_WIDTH, paddingTop: space.lg },
         ],
       }}
     >

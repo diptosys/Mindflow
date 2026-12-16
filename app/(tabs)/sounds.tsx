@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Slider from '@react-native-community/slider';
 import { Body, Button, Caption, Card, Columns, Heading, Icon, IconBadge, PageHeader, Screen, type IconName } from '../../src/ui/components';
 import { TOUCH, radius, space, type } from '../../src/theme/tokens';
-import { useWideScreen } from '../../src/ui/useWideScreen';
 import { useColors } from '../../src/theme/colors';
 import { useAppData } from '../../src/storage/DataProvider';
 import { SOUNDS, SOUND_IDS } from '../../src/features/sounds/catalog';
@@ -20,7 +19,8 @@ const SOUND_ICONS: Record<string, IconName> = {
 };
 
 export default function SoundsScreen() {
-  const wide = useWideScreen();
+  // Three tiles per row only where each stays wide enough for its name and tick.
+  const threeUp = useWindowDimensions().width >= 1100;
   const { data, update } = useAppData();
   const c = useColors();
   const playing = useMixPlaying();
@@ -69,7 +69,7 @@ export default function SoundsScreen() {
                     onPress={() => toggle(s.id)}
                     style={({ pressed }) => [
                       styles.tile,
-                      wide && styles.tileWide,
+                      threeUp && styles.tileThird,
                       {
                         borderColor: selected ? c.accent : c.border,
                         backgroundColor: selected ? c.accentSoft : c.card,
@@ -135,7 +135,7 @@ export default function SoundsScreen() {
 const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: space.md },
   tile: { width: '48%', borderWidth: 1, borderRadius: radius.lg, padding: space.lg, gap: space.sm, alignItems: 'center' },
-  tileWide: { width: '31.5%' },
+  tileThird: { width: '31.5%' },
   tileTitle: { textAlign: 'center' },
   tick: { position: 'absolute', top: space.sm, right: space.sm },
   slider: { height: TOUCH, width: '100%' },

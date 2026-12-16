@@ -155,7 +155,7 @@ export default function SessionScreen() {
   const step = guideOn ? GUIDE_STEPS[guideStepIndex(elapsed, timer.plannedMs, GUIDE_STEPS.length)] : null;
 
   return (
-    <Screen scroll={false} narrow gradient>
+    <Screen narrow gradient>
       <View style={styles.center}>
         <Text style={[styles.clock, { color: c.text }]} accessibilityLabel={`${formatClock(remainingMs(timer, now))} left`}>
           {formatClock(remainingMs(timer, now))}
