@@ -4,7 +4,7 @@ import Constants from 'expo-constants';
 import { Body, Button, Caption, Card, Choice, Columns, Heading, PageHeader, Row, Screen, TextField, Toggle } from '../../src/ui/components';
 import { useAppData } from '../../src/storage/DataProvider';
 import { confirm, notify } from '../../src/ui/dialog';
-import { APP_NAME, REPO_URL, SUPPORT_URL } from '../../src/config';
+import { APP_NAME, AUTHOR_NAME, LINKEDIN_URL, REPO_URL, SUPPORT_URL, WEBSITE_URL } from '../../src/config';
 import { exportBackup, pickBackupText } from '../../src/features/backup/backupIo';
 import { IMPORT_ERROR_MESSAGES, parseBackup } from '../../src/features/backup/backup';
 import { mixPlayer } from '../../src/features/sounds/mixPlayerInstance';
@@ -159,6 +159,9 @@ export default function ProfileScreen() {
               {version ? ` ${version}` : ''}. Free and open source under the MIT License.
             </Body>
             {REPO_URL ? <Button label="Source code" kind="secondary" onPress={() => Linking.openURL(REPO_URL as string)} /> : null}
+            <Body muted>Made by {AUTHOR_NAME}</Body>
+            <Button label="LinkedIn" icon="linkedin" kind="secondary" onPress={() => Linking.openURL(LINKEDIN_URL)} />
+            <Button label="Website" icon="web" kind="secondary" onPress={() => Linking.openURL(WEBSITE_URL)} />
           </Card>
           </>
         }
