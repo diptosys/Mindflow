@@ -36,6 +36,7 @@ export default function TabLayout() {
       <Tabs.Screen name="index" options={{ title: 'Practice', tabBarIcon: tabIcon('leaf') }} />
       <Tabs.Screen name="sounds" options={{ title: 'Sounds', tabBarIcon: tabIcon('music-note') }} />
       <Tabs.Screen name="goals" options={{ title: 'Goals', tabBarIcon: tabIcon('flag-outline') }} />
+      <Tabs.Screen name="tracker" options={{ title: 'Tracker', tabBarIcon: tabIcon('calendar-check') }} />
       <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: tabIcon('account-circle-outline') }} />
     </Tabs>
   );

@@ -64,12 +64,21 @@ export function Screen({
 }
 
 /** Two columns side by side on desktop, one under the other otherwise. */
-export function Columns({ left, right }: { left: React.ReactNode; right: React.ReactNode }) {
+export function Columns({
+  left,
+  right,
+  rightWeight = 1,
+}: {
+  left: React.ReactNode;
+  right: React.ReactNode;
+  /** How much wider than the left column the right one is. */
+  rightWeight?: number;
+}) {
   const wide = useWideScreen();
   return (
     <View style={wide ? styles.columns : styles.stack}>
       <View style={[styles.stack, wide && styles.column]}>{left}</View>
-      <View style={[styles.stack, wide && styles.column]}>{right}</View>
+      <View style={[styles.stack, wide && { flex: rightWeight }]}>{right}</View>
     </View>
   );
 }
