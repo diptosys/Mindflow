@@ -41,3 +41,7 @@ yarn-error.*
 /android
 
 assets/source-audio/
+
+# signing credentials downloaded from EAS
+credentials.json
+/credentials/
