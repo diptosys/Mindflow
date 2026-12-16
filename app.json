@@ -33,7 +33,9 @@
       [
         "expo-audio",
         {
-          "enableBackgroundPlayback": true
+          "enableBackgroundPlayback": true,
+          "recordAudioAndroid": false,
+          "microphonePermission": false
         }
       ],
       "expo-sharing",
@@ -63,6 +65,12 @@
     "scheme": "mindflow",
     "experiments": {
       "baseUrl": "/Mindflow---Meditation-App"
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "7fabf0e4-539d-471b-b22b-977b2cd8dc3b"
+      }
+    },
+    "owner": "mohapurushh"
   }
 }
