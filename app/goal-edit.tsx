@@ -1,8 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Text, TextInput } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { Body, Button, Card, Choice, Heading, Screen, Title } from '../src/ui/components';
-import { useColors } from '../src/theme/colors';
+import { Body, Button, Card, Choice, ErrorText, Heading, PageHeader, Screen, TextField } from '../src/ui/components';
 import { useAppData } from '../src/storage/DataProvider';
 import { confirm } from '../src/ui/dialog';
 import { goBack } from '../src/ui/goBack';
@@ -31,13 +29,11 @@ const TARGET_LABEL: Record<GoalKind, string> = {
 export default function GoalEditScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { data, update } = useAppData();
-  const c = useColors();
   const existing = useMemo(() => data.goals.find((g) => g.id === id) ?? null, [data.goals, id]);
   const [form, setForm] = useState<GoalForm>(() => (existing ? formFromGoal(existing) : emptyForm()));
   const [error, setError] = useState('');
   const history = existing ? pastProgress(existing, data, new Date(), data.settings.weekStart, 7) : [];
 
-  const inputStyle = { borderWidth: 1, borderColor: c.border, borderRadius: 10, padding: 10, color: c.text };
   const set = (patch: Partial<GoalForm>) => setForm((f) => ({ ...f, ...patch }));
 
   function save() {
@@ -76,8 +72,8 @@ export default function GoalEditScreen() {
   }
 
   return (
-    <Screen>
-      <Title>{existing ? 'Edit goal' : 'New goal'}</Title>
+    <Screen narrow>
+      <PageHeader title={existing ? 'Edit goal' : 'New goal'} />
 
       <Card>
         <Heading>What to track</Heading>
@@ -88,31 +84,28 @@ export default function GoalEditScreen() {
         )}
 
         <Heading>{form.kind === 'custom' ? 'Name' : 'Name (optional)'}</Heading>
-        <TextInput
+        <TextField
           value={form.title}
           onChangeText={(title) => set({ title })}
           placeholder={form.kind === 'custom' ? 'For example, Walk outside' : 'Leave empty for an automatic name'}
-          placeholderTextColor={c.muted}
           maxLength={60}
           accessibilityLabel="Goal name"
-          style={inputStyle}
         />
 
         <Heading>{TARGET_LABEL[form.kind]}</Heading>
-        <TextInput
+        <TextField
           value={form.targetText}
           onChangeText={(targetText) => set({ targetText })}
           keyboardType="number-pad"
           maxLength={4}
           accessibilityLabel="Target"
-          style={inputStyle}
         />
 
         <Heading>How often</Heading>
         <Choice options={PERIOD_OPTIONS} value={form.period} onChange={(period) => set({ period })} />
 
-        {error ? <Text style={{ color: c.danger }}>{error}</Text> : null}
-        <Button label="Save" onPress={save} />
+        {error ? <ErrorText>{error}</ErrorText> : null}
+        <Button label="Save" icon="check" onPress={save} />
         <Button label="Cancel" kind="secondary" onPress={() => goBack('/goals')} />
       </Card>
 
@@ -129,7 +122,7 @@ export default function GoalEditScreen() {
             ))}
           </Card>
           <Button label={existing.paused ? 'Resume goal' : 'Pause goal'} kind="secondary" onPress={togglePause} />
-          <Button label="Delete goal" kind="danger" onPress={remove} />
+          <Button label="Delete goal" icon="trash-can-outline" kind="danger" onPress={remove} />
         </>
       ) : null}
     </Screen>
