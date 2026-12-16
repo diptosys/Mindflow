@@ -17,7 +17,7 @@ There is no existing design file, so the page shapes below are the design.
 | card | #FFFDF8 | #18231E |
 | text | #24312C | #E7EFE9 |
 | muted | #56655E | #9DB0A6 |
-| accent | #3C7566 | #86C5AC |
+| accent | #356B5D | #86C5AC |
 | accentText | #FFFFFF | #0C1712 |
 | accentSoft / track | #DFEAE2 | #213329 |
 | border | #E3DCCD | #29372F |

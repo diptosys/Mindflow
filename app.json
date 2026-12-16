@@ -40,9 +40,12 @@
       [
         "expo-notifications",
         {
-          "sounds": ["./assets/bells/bell.wav"]
+          "sounds": [
+            "./assets/bells/bell.wav"
+          ]
         }
-      ]
+      ],
+      "expo-font"
     ],
     "scheme": "mindflow",
     "experiments": {

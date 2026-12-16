@@ -9,3 +9,7 @@ Every sound in this app is released under CC0 (public domain). The lines below m
 - Wind chimes: "Wind chimes 1" by giddster, CC0, https://freesound.org/people/giddster/sounds/437337/
 - Gentle chant: "Drone Chant Normal.wav" by blackbar, CC0, https://freesound.org/people/blackbar/sounds/508721/
 - Bell: "singing bowl strike sound" by inoshirodesign, CC0, https://freesound.org/people/inoshirodesign/sounds/271370/
+
+## Font
+
+Nunito by The Nunito Project Authors, SIL Open Font License 1.1, https://github.com/googlefonts/nunito (packaged as `@expo-google-fonts/nunito`).

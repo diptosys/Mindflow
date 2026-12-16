@@ -1,5 +1,10 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useFonts } from 'expo-font';
+import { Nunito_300Light } from '@expo-google-fonts/nunito/300Light';
+import { Nunito_400Regular } from '@expo-google-fonts/nunito/400Regular';
+import { Nunito_600SemiBold } from '@expo-google-fonts/nunito/600SemiBold';
+import { Nunito_700Bold } from '@expo-google-fonts/nunito/700Bold';
 import { DataProvider } from '../src/storage/DataProvider';
 import { useColors, useIsDark } from '../src/theme/colors';
 import { SoundsBootstrap } from '../src/features/sounds/SoundsBootstrap';
@@ -21,6 +26,9 @@ function AppStack() {
 }
 
 export default function RootLayout() {
+  const [loaded, error] = useFonts({ Nunito_300Light, Nunito_400Regular, Nunito_600SemiBold, Nunito_700Bold });
+  // Fonts are bundled, so this wait is brief. If one fails, the system font is used.
+  if (!loaded && !error) return null;
   return (
     <DataProvider>
       <AppStack />
