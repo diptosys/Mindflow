@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { Body, Button, Card, Heading, ProgressBar, Screen, Title } from '../src/ui/components';
+import { Body, Button, Card, Heading, IconBadge, ProgressBar, Screen, Title } from '../src/ui/components';
+import { FadeIn } from '../src/ui/FadeIn';
+import { radius, space, type } from '../src/theme/tokens';
 import { useColors } from '../src/theme/colors';
 import { useAppData } from '../src/storage/DataProvider';
 import { confirm } from '../src/ui/dialog';
@@ -153,24 +155,28 @@ export default function SessionScreen() {
   const step = guideOn ? GUIDE_STEPS[guideStepIndex(elapsed, timer.plannedMs, GUIDE_STEPS.length)] : null;
 
   return (
-    <Screen scroll={false}>
+    <Screen scroll={false} narrow gradient>
       <View style={styles.center}>
         <Text style={[styles.clock, { color: c.text }]} accessibilityLabel={`${formatClock(remainingMs(timer, now))} left`}>
           {formatClock(remainingMs(timer, now))}
         </Text>
         <View style={styles.circleBox}>
-          <View
-            style={[styles.circle, { backgroundColor: c.track, borderColor: c.accent, transform: [{ scale }] }]}
-          />
-          <Text style={[styles.breath, { color: c.text }]}>
+          <View style={[styles.circle, styles.outerRing, { borderColor: c.border, transform: [{ scale }] }]} />
+          <View style={[styles.circle, styles.innerRing, { borderColor: c.border, transform: [{ scale }] }]} />
+          <View style={[styles.circle, styles.core, { backgroundColor: c.accentSoft, borderColor: c.accent, transform: [{ scale }] }]} />
+          <Text style={[type.heading, { color: c.text }]}>
             {isPaused(timer) ? 'Paused' : breath.phase === 'in' ? 'Breathe in' : 'Breathe out'}
           </Text>
         </View>
-        {step ? <Body>{step}</Body> : null}
+        {step ? (
+          <Card>
+            <Body>{step}</Body>
+          </Card>
+        ) : null}
       </View>
       <View style={styles.buttons}>
-        <Button label={isPaused(timer) ? 'Resume' : 'Pause'} kind="secondary" onPress={togglePause} />
-        <Button label="End" kind="danger" onPress={endEarly} />
+        <Button label={isPaused(timer) ? 'Resume' : 'Pause'} icon={isPaused(timer) ? 'play' : 'pause'} kind="secondary" onPress={togglePause} />
+        <Button label="End" icon="stop" kind="danger" onPress={endEarly} />
       </View>
     </Screen>
   );
@@ -181,18 +187,17 @@ function DoneView() {
   const now = useCurrentDate();
   const today = minutesToday(data.sessions, now);
   const goals = data.goals.filter((g) => !g.paused && g.kind !== 'custom');
-  const fade = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    Animated.timing(fade, { toValue: 1, duration: 600, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
-  }, [fade]);
 
   return (
-    <Screen>
-      <Animated.View style={{ opacity: fade, gap: 16 }}>
-        <Title>Well done</Title>
-        <Body>
-          You have practised {today} {today === 1 ? 'minute' : 'minutes'} today.
-        </Body>
+    <Screen narrow gradient>
+      <FadeIn style={styles.done}>
+        <View style={styles.doneHeader}>
+          <IconBadge name="check" large />
+          <Title>Well done</Title>
+          <Body>
+            You have practised {today} {today === 1 ? 'minute' : 'minutes'} today.
+          </Body>
+        </View>
         {goals.map((g) => {
           const p = goalProgress(g, data, now, data.settings.weekStart);
           return (
@@ -204,16 +209,22 @@ function DoneView() {
           );
         })}
         <Button label="Done" onPress={() => goBack('/')} />
-      </Animated.View>
+      </FadeIn>
     </Screen>
   );
 }
 
+const CIRCLE = 260;
+
 const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 24 },
-  clock: { fontSize: 48, fontVariant: ['tabular-nums'], fontWeight: '300' },
-  circleBox: { width: 260, height: 260, alignItems: 'center', justifyContent: 'center' },
-  circle: { position: 'absolute', width: 260, height: 260, borderRadius: 130, borderWidth: 2 },
-  breath: { fontSize: 20 },
-  buttons: { flexDirection: 'row', gap: 12, justifyContent: 'center', paddingBottom: 12 },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xl },
+  clock: { ...type.display, fontVariant: ['tabular-nums'] },
+  circleBox: { width: CIRCLE, height: CIRCLE, alignItems: 'center', justifyContent: 'center' },
+  circle: { position: 'absolute', borderRadius: radius.pill },
+  outerRing: { width: CIRCLE, height: CIRCLE, borderWidth: 1 },
+  innerRing: { width: CIRCLE - space.xl, height: CIRCLE - space.xl, borderWidth: 1 },
+  core: { width: CIRCLE - space.xxl * 2, height: CIRCLE - space.xxl * 2, borderWidth: 2 },
+  buttons: { flexDirection: 'row', gap: space.md, justifyContent: 'center', paddingBottom: space.md },
+  done: { gap: space.lg },
+  doneHeader: { alignItems: 'center', gap: space.sm },
 });
