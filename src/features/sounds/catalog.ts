@@ -7,50 +7,49 @@ export interface SoundInfo {
   credit: string;
 }
 
-// Replace each credit line with the real details of the file you added (see Task 4).
-// If you could not find a CC0 file for a sound, delete its entry and its file.
+// Each credit names the original recording. The bundled files are 60-second loops made from them with scripts/make-loop.sh.
 export const SOUNDS: SoundInfo[] = [
   {
     id: 'breeze',
     title: 'Cool breeze',
     source: require('../../../assets/sounds/breeze.wav'),
-    credit: 'Cool breeze: "FILE TITLE" by AUTHOR, CC0, PAGE ADDRESS',
+    credit: 'Cool breeze: "a gentle breeze, wind 3" by mario1298, CC0, https://freesound.org/people/mario1298/sounds/181252/',
   },
   {
     id: 'birds',
     title: 'Birds chirping',
     source: require('../../../assets/sounds/birds.wav'),
-    credit: 'Birds chirping: "FILE TITLE" by AUTHOR, CC0, PAGE ADDRESS',
+    credit: 'Birds chirping: "Morning Birds" by nick121087, CC0, https://freesound.org/people/nick121087/sounds/342462/',
   },
   {
     id: 'rain',
     title: 'Soft rain',
     source: require('../../../assets/sounds/rain.wav'),
-    credit: 'Soft rain: "FILE TITLE" by AUTHOR, CC0, PAGE ADDRESS',
+    credit: 'Soft rain: "Rain light 2 (rural)" by jmbphilmes, CC0, https://freesound.org/people/jmbphilmes/sounds/200273/',
   },
   {
     id: 'stream',
     title: 'Flowing stream',
     source: require('../../../assets/sounds/stream.wav'),
-    credit: 'Flowing stream: "FILE TITLE" by AUTHOR, CC0, PAGE ADDRESS',
+    credit: 'Flowing stream: "Stream River Water Up Close" by jackthemurray, CC0, https://freesound.org/people/jackthemurray/sounds/433589/',
   },
   {
     id: 'chimes',
     title: 'Wind chimes',
     source: require('../../../assets/sounds/chimes.wav'),
-    credit: 'Wind chimes: "FILE TITLE" by AUTHOR, CC0, PAGE ADDRESS',
+    credit: 'Wind chimes: "Wind chimes 1" by giddster, CC0, https://freesound.org/people/giddster/sounds/437337/',
   },
   {
     id: 'chant',
     title: 'Gentle chant',
     source: require('../../../assets/sounds/chant.wav'),
-    credit: 'Gentle chant: "FILE TITLE" by AUTHOR, CC0, PAGE ADDRESS',
+    credit: 'Gentle chant: "Drone Chant Normal.wav" by blackbar, CC0, https://freesound.org/people/blackbar/sounds/508721/',
   },
 ];
 
 export const BELL = {
   source: require('../../../assets/bells/bell.wav') as number,
-  credit: 'Bell: "FILE TITLE" by AUTHOR, CC0, PAGE ADDRESS',
+  credit: 'Bell: "singing bowl strike sound" by inoshirodesign, CC0, https://freesound.org/people/inoshirodesign/sounds/271370/',
 };
 
 export const SOUND_IDS: string[] = SOUNDS.map((s) => s.id);
