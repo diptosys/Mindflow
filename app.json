@@ -11,7 +11,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#F5F1E8",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -45,7 +45,19 @@
           ]
         }
       ],
-      "expo-font"
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F5F1E8",
+          "image": "./assets/logo/mark.png",
+          "imageWidth": 180,
+          "dark": {
+            "backgroundColor": "#101814",
+            "image": "./assets/logo/mark-dark.png"
+          }
+        }
+      ]
     ],
     "scheme": "mindflow",
     "experiments": {

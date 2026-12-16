@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
+import * as SplashScreen from 'expo-splash-screen';
 import { Nunito_300Light } from '@expo-google-fonts/nunito/300Light';
 import { Nunito_400Regular } from '@expo-google-fonts/nunito/400Regular';
 import { Nunito_600SemiBold } from '@expo-google-fonts/nunito/600SemiBold';
@@ -8,6 +9,10 @@ import { Nunito_700Bold } from '@expo-google-fonts/nunito/700Bold';
 import { DataProvider } from '../src/storage/DataProvider';
 import { useColors, useIsDark } from '../src/theme/colors';
 import { SoundsBootstrap } from '../src/features/sounds/SoundsBootstrap';
+import { LogoFlash } from '../src/ui/LogoFlash';
+
+// Keeps the launch screen up until the logo flash is ready to take over from it.
+SplashScreen.preventAutoHideAsync();
 
 function AppStack() {
   const c = useColors();
@@ -21,6 +26,7 @@ function AppStack() {
         <Stack.Screen name="session" options={{ gestureEnabled: false }} />
         <Stack.Screen name="goal-edit" options={{ presentation: 'modal' }} />
       </Stack>
+      <LogoFlash onReady={() => SplashScreen.hide()} />
     </>
   );
 }
