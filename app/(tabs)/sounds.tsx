@@ -1,15 +1,26 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Slider from '@react-native-community/slider';
-import { Ionicons } from '@expo/vector-icons';
-import { Body, Button, Card, Screen, Title } from '../../src/ui/components';
+import { Body, Button, Caption, Card, Columns, Heading, Icon, IconBadge, PageHeader, Screen, type IconName } from '../../src/ui/components';
+import { TOUCH, radius, space, type } from '../../src/theme/tokens';
+import { useWideScreen } from '../../src/ui/useWideScreen';
 import { useColors } from '../../src/theme/colors';
 import { useAppData } from '../../src/storage/DataProvider';
 import { SOUNDS, SOUND_IDS } from '../../src/features/sounds/catalog';
 import { MAX_MIX, knownOnly, setVolume, toggleSound } from '../../src/features/sounds/mix';
 import { mixPlayer, useMixFailed, useMixPlaying } from '../../src/features/sounds/mixPlayerInstance';
 
+const SOUND_ICONS: Record<string, IconName> = {
+  breeze: 'weather-windy',
+  birds: 'bird',
+  rain: 'weather-pouring',
+  stream: 'waves',
+  chimes: 'bell-ring-outline',
+  chant: 'meditation',
+};
+
 export default function SoundsScreen() {
+  const wide = useWideScreen();
   const { data, update } = useAppData();
   const c = useColors();
   const playing = useMixPlaying();
@@ -40,69 +51,92 @@ export default function SoundsScreen() {
 
   return (
     <Screen>
-      <Title>Sounds</Title>
-      <Body muted>Tap up to {MAX_MIX} sounds to mix them. They keep playing when your screen locks.</Body>
+      <PageHeader title="Sounds" subtitle={`Tap up to ${MAX_MIX} sounds to mix them. They keep playing when your screen locks.`} />
 
-      <View style={styles.grid}>
-        {SOUNDS.map((s) => {
-          const entry = mix.find((e) => e.soundId === s.id);
-          const selected = entry !== undefined;
-          const unavailable = failed.includes(s.id);
-          return (
-            <Pressable
-              key={s.id}
-              accessibilityRole="button"
-              accessibilityState={{ selected }}
-              onPress={() => toggle(s.id)}
-              style={[
-                styles.tile,
-                { borderColor: selected ? c.accent : c.border, backgroundColor: selected ? c.track : c.card },
-              ]}
-            >
-              <Ionicons name={selected ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={selected ? c.accent : c.muted} />
-              <Text style={{ color: c.text, fontSize: 16 }}>{s.title}</Text>
-              {unavailable ? <Text style={{ color: c.danger }}>Unavailable</Text> : null}
-            </Pressable>
-          );
-        })}
-      </View>
-
-      {message ? <Body muted>{message}</Body> : null}
-
-      {mix.length > 0 ? (
-        <Card>
-          {mix.map((entry) => {
-            const info = SOUNDS.find((s) => s.id === entry.soundId);
-            if (!info) return null;
-            return (
-              <View key={entry.soundId} style={styles.volumeRow}>
-                <Text style={{ color: c.text, width: 120 }}>{info.title}</Text>
-                <Slider
-                  style={{ flex: 1 }}
-                  minimumValue={0}
-                  maximumValue={1}
-                  value={entry.volume}
-                  minimumTrackTintColor={c.accent}
-                  maximumTrackTintColor={c.border}
-                  thumbTintColor={c.accent}
-                  accessibilityLabel={`${info.title} volume`}
-                  onValueChange={(v) => previewVolume(entry.soundId, v)}
-                  onSlidingComplete={(v) => saveVolume(entry.soundId, v)}
-                />
-              </View>
-            );
-          })}
-          <Button label={playing ? 'Stop' : 'Play'} onPress={() => (playing ? mixPlayer.stop() : mixPlayer.play())} />
-        </Card>
-      ) : (
-        <Body muted>Nothing selected yet.</Body>
-      )}
+      <Columns
+        left={
+          <>
+            <View style={styles.grid}>
+              {SOUNDS.map((s) => {
+                const entry = mix.find((e) => e.soundId === s.id);
+                const selected = entry !== undefined;
+                const unavailable = failed.includes(s.id);
+                return (
+                  <Pressable
+                    key={s.id}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                    onPress={() => toggle(s.id)}
+                    style={({ pressed }) => [
+                      styles.tile,
+                      wide && styles.tileWide,
+                      {
+                        borderColor: selected ? c.accent : c.border,
+                        backgroundColor: selected ? c.accentSoft : c.card,
+                        opacity: pressed ? 0.7 : 1,
+                      },
+                    ]}
+                  >
+                    {selected ? (
+                      <View style={styles.tick}>
+                        <Icon name="check-circle" />
+                      </View>
+                    ) : null}
+                    <IconBadge name={SOUND_ICONS[s.id] ?? 'music-note'} />
+                    <Text style={[type.label, styles.tileTitle, { color: c.text }]}>{s.title}</Text>
+                    {unavailable ? <Caption color="danger">Unavailable</Caption> : null}
+                  </Pressable>
+                );
+              })}
+            </View>
+            {message ? <Body muted>{message}</Body> : null}
+          </>
+        }
+        right={
+          mix.length > 0 ? (
+            <Card>
+              <Heading>Your mix</Heading>
+              {mix.map((entry) => {
+                const info = SOUNDS.find((s) => s.id === entry.soundId);
+                if (!info) return null;
+                return (
+                  <View key={entry.soundId}>
+                    <Caption>{info.title}</Caption>
+                    <Slider
+                      style={styles.slider}
+                      minimumValue={0}
+                      maximumValue={1}
+                      value={entry.volume}
+                      minimumTrackTintColor={c.accent}
+                      maximumTrackTintColor={c.border}
+                      thumbTintColor={c.accent}
+                      accessibilityLabel={`${info.title} volume`}
+                      onValueChange={(v) => previewVolume(entry.soundId, v)}
+                      onSlidingComplete={(v) => saveVolume(entry.soundId, v)}
+                    />
+                  </View>
+                );
+              })}
+              <Button
+                label={playing ? 'Stop' : 'Play'}
+                icon={playing ? 'stop' : 'play'}
+                onPress={() => (playing ? mixPlayer.stop() : mixPlayer.play())}
+              />
+            </Card>
+          ) : (
+            <Body muted>Nothing selected yet.</Body>
+          )
+        }
+      />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  tile: { width: '47%', borderWidth: 1, borderRadius: 14, padding: 14, gap: 6 },
-  volumeRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: space.md },
+  tile: { width: '48%', borderWidth: 1, borderRadius: radius.lg, padding: space.lg, gap: space.sm, alignItems: 'center' },
+  tileWide: { width: '31.5%' },
+  tileTitle: { textAlign: 'center' },
+  tick: { position: 'absolute', top: space.sm, right: space.sm },
+  slider: { height: TOUCH, width: '100%' },
 });
