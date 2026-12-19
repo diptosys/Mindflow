@@ -7,7 +7,7 @@ export interface SoundInfo {
   credit: string;
 }
 
-// Each credit names the original recording. The bundled files are 60-second loops made from them with scripts/make-loop.sh.
+// Each credit names the original recording, or how the sound was made. The bundled files are 60-second loops made from them with scripts/make-loop.sh.
 export const SOUNDS: SoundInfo[] = [
   {
     id: 'breeze',
@@ -44,6 +44,12 @@ export const SOUNDS: SoundInfo[] = [
     title: 'Gentle chant',
     source: require('../../../assets/sounds/chant.wav'),
     credit: 'Gentle chant: "Drone Chant Normal.wav" by blackbar, CC0, https://freesound.org/people/blackbar/sounds/508721/',
+  },
+  {
+    id: 'brown',
+    title: 'Brown noise',
+    source: require('../../../assets/sounds/brown.wav'),
+    credit: 'Brown noise: made for Mindflow with FFmpeg (scripts/make-brown-noise.sh), no recording used',
   },
 ];
 

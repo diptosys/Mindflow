@@ -1,13 +1,24 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Slider from '@react-native-community/slider';
-import { Body, Button, Caption, Card, Columns, Heading, Icon, IconBadge, PageHeader, Screen, type IconName } from '../../src/ui/components';
+import { Body, Button, Caption, Card, Choice, Columns, Heading, Icon, IconBadge, PageHeader, Screen, type IconName } from '../../src/ui/components';
 import { TOUCH, radius, space, type } from '../../src/theme/tokens';
 import { useColors } from '../../src/theme/colors';
 import { useAppData } from '../../src/storage/DataProvider';
 import { SOUNDS, SOUND_IDS } from '../../src/features/sounds/catalog';
 import { MAX_MIX, knownOnly, setVolume, toggleSound } from '../../src/features/sounds/mix';
-import { mixPlayer, useMixFailed, useMixPlaying } from '../../src/features/sounds/mixPlayerInstance';
+import {
+  mixPlayer,
+  sleepTimer,
+  useMixFailed,
+  useMixPlaying,
+  useSleepChoice,
+  useSleepEndTime,
+} from '../../src/features/sounds/mixPlayerInstance';
+import { SLEEP_LENGTHS, formatTimeLeft } from '../../src/features/sounds/SleepTimer';
+import { useNow } from '../../src/features/practice/useNow';
+
+type SleepChoice = number | 'off';
 
 const SOUND_ICONS: Record<string, IconName> = {
   breeze: 'weather-windy',
@@ -16,6 +27,7 @@ const SOUND_ICONS: Record<string, IconName> = {
   stream: 'waves',
   chimes: 'bell-ring-outline',
   chant: 'meditation',
+  brown: 'sine-wave',
 };
 
 export default function SoundsScreen() {
@@ -26,6 +38,9 @@ export default function SoundsScreen() {
   const playing = useMixPlaying();
   const failed = useMixFailed();
   const [message, setMessage] = useState('');
+  const sleepChoice = useSleepChoice();
+  const sleepEndsAt = useSleepEndTime();
+  const now = useNow(sleepEndsAt === null ? null : 1000);
   const mix = knownOnly(data.lastMix, SOUND_IDS);
 
   function toggle(soundId: string) {
@@ -48,6 +63,23 @@ export default function SoundsScreen() {
     mixPlayer.apply(next);
     update((d) => ({ ...d, lastMix: next }));
   }
+
+  function playOrStop() {
+    if (playing) {
+      mixPlayer.stop();
+      return;
+    }
+    mixPlayer.play();
+    sleepTimer.startChosen();
+  }
+
+  function chooseSleep(choice: SleepChoice) {
+    sleepTimer.choose(choice === 'off' ? null : choice);
+  }
+
+  let sleepNote = '';
+  if (sleepEndsAt !== null) sleepNote = `Stops in ${formatTimeLeft(sleepEndsAt - now)}`;
+  else if (sleepChoice !== null) sleepNote = 'Starts counting down when you press Play.';
 
   return (
     <Screen>
@@ -120,8 +152,20 @@ export default function SoundsScreen() {
               <Button
                 label={playing ? 'Stop' : 'Play'}
                 icon={playing ? 'stop' : 'play'}
-                onPress={() => (playing ? mixPlayer.stop() : mixPlayer.play())}
+                onPress={playOrStop}
               />
+              <View style={styles.sleep}>
+                <Caption>Sleep timer</Caption>
+                <Choice<SleepChoice>
+                  options={[
+                    { label: 'Off', value: 'off' },
+                    ...SLEEP_LENGTHS.map((m) => ({ label: `${m} min`, value: m as SleepChoice })),
+                  ]}
+                  value={sleepChoice ?? 'off'}
+                  onChange={chooseSleep}
+                />
+                {sleepNote ? <Body muted>{sleepNote}</Body> : null}
+              </View>
             </Card>
           ) : (
             <Body muted>Nothing selected yet.</Body>
@@ -139,4 +183,5 @@ const styles = StyleSheet.create({
   tileTitle: { textAlign: 'center' },
   tick: { position: 'absolute', top: space.sm, right: space.sm },
   slider: { height: TOUCH, width: '100%' },
+  sleep: { gap: space.sm },
 });
