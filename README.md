@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/readme/banner.png" alt="Mindflow: free, private mindfulness for Android" width="100%">
+<img src="/banner.png" alt="Mindflow: free, private mindfulness for Android" width="100%">
 
 [![Latest release](https://img.shields.io/github/v/release/diptosys/Mindflow?label=release&color=356B5D)](https://github.com/diptosys/Mindflow/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/diptosys/Mindflow/total?color=356B5D)](https://github.com/diptosys/Mindflow/releases)
@@ -20,9 +20,9 @@
 
 <div align="center">
 
-<img src="docs/readme/screens-light.png" alt="The Practice, Sounds, Goals, Tracker and Profile screens in the light theme" width="100%">
+<img src="screens-light.png" alt="The Practice, Sounds, Goals, Tracker and Profile screens in the light theme" width="100%">
 
-<img src="docs/readme/screens-dark.png" alt="The same five screens in the dark theme" width="100%">
+<img src="/screens-dark.png" alt="The same five screens in the dark theme" width="100%">
 
 </div>
 
