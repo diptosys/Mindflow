@@ -45,6 +45,38 @@ export const SOUNDS: SoundInfo[] = [
     source: require('../../../assets/sounds/chant.wav'),
     credit: 'Gentle chant: "Drone Chant Normal.wav" by blackbar, CC0, https://freesound.org/people/blackbar/sounds/508721/',
   },
+  // Each of the next five loops starts the number of seconds shown beside its file into the original recording.
+  // The fire recording was raised 10 dB through a limiter first (alimiter limit 0.7), so its crackles don't keep it quiet.
+  {
+    id: 'ocean',
+    title: 'Ocean waves',
+    source: require('../../../assets/sounds/ocean.wav'), // from 2.5 s
+    credit: 'Ocean waves: "Calm ocean waves" by SamsterBirdies, CC0, https://freesound.org/people/SamsterBirdies/sounds/578524/',
+  },
+  {
+    id: 'thunder',
+    title: 'Distant thunderstorm',
+    source: require('../../../assets/sounds/thunder.wav'), // from 100 s
+    credit: 'Distant thunderstorm: "Rain and distant thunder 1" by vilmuhametshin, CC0, https://freesound.org/people/vilmuhametshin/sounds/577846/',
+  },
+  {
+    id: 'fire',
+    title: 'Crackling fire',
+    source: require('../../../assets/sounds/fire.wav'), // from 12 s
+    credit: 'Crackling fire: "Fireplace crackling wood little flame.wav" by BonnyOrbit, CC0, https://freesound.org/people/BonnyOrbit/sounds/484338/',
+  },
+  {
+    id: 'crickets',
+    title: 'Night crickets',
+    source: require('../../../assets/sounds/crickets.wav'), // from 20 s
+    credit: 'Night crickets: "Crickets At Night - Clean sound" by Defelozedd94, CC0, https://freesound.org/people/Defelozedd94/sounds/522298/',
+  },
+  {
+    id: 'leaves',
+    title: 'Forest leaves',
+    source: require('../../../assets/sounds/leaves.wav'), // from 83 s
+    credit: 'Forest leaves: "Soft Wind in the Trees - Leaves rustle" by Borgory, CC0, https://freesound.org/people/Borgory/sounds/751473/',
+  },
   {
     id: 'brown',
     title: 'Brown noise',

@@ -27,6 +27,11 @@ const SOUND_ICONS: Record<string, IconName> = {
   stream: 'waves',
   chimes: 'bell-ring-outline',
   chant: 'meditation',
+  ocean: 'beach',
+  thunder: 'weather-lightning-rainy',
+  fire: 'fire',
+  crickets: 'weather-night',
+  leaves: 'leaf',
   brown: 'sine-wave',
 };
 
