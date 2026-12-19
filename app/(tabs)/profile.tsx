@@ -87,82 +87,80 @@ export default function ProfileScreen() {
         left={
           <>
             <Card>
-            <Heading>Your name</Heading>
-            <TextField
-              value={name}
-              onChangeText={setName}
-              onEndEditing={() => update((d) => ({ ...d, profile: { ...d.profile, name: name.trim() } }))}
-              onBlur={() => update((d) => ({ ...d, profile: { ...d.profile, name: name.trim() } }))}
-              placeholder="Used in your greeting"
-              maxLength={40}
-              accessibilityLabel="Your name"
-            />
-          </Card>
+              <Heading>Your name</Heading>
+              <TextField
+                value={name}
+                onChangeText={setName}
+                onEndEditing={() => update((d) => ({ ...d, profile: { ...d.profile, name: name.trim() } }))}
+                onBlur={() => update((d) => ({ ...d, profile: { ...d.profile, name: name.trim() } }))}
+                placeholder="Used in your greeting"
+                maxLength={40}
+                accessibilityLabel="Your name"
+              />
+            </Card>
 
             <Card>
-            <Heading>Appearance</Heading>
-            <Choice options={THEMES} value={data.settings.theme} onChange={(theme) => setSettings({ theme })} />
-            <Heading>Week starts on</Heading>
-            <Choice options={WEEK_STARTS} value={data.settings.weekStart} onChange={(weekStart) => setSettings({ weekStart })} />
-          </Card>
+              <Heading>Appearance</Heading>
+              <Choice options={THEMES} value={data.settings.theme} onChange={(theme) => setSettings({ theme })} />
+              <Heading>Week starts on</Heading>
+              <Choice options={WEEK_STARTS} value={data.settings.weekStart} onChange={(weekStart) => setSettings({ weekStart })} />
+            </Card>
 
             <Card>
-            <Heading>Default session length</Heading>
-            <Choice
-              options={LENGTHS}
-              value={LENGTHS.some((l) => l.value === data.settings.defaultLength) ? data.settings.defaultLength : null}
-              onChange={(defaultLength) => setSettings({ defaultLength })}
-            />
-            <Row label="Bells on by default">
-              <Toggle
-              label="Bells on by default"
-              value={data.settings.bellsOn}
-              onChange={(bellsOn) => setSettings({ bellsOn })}
-            />
-            </Row>
-          </Card>
+              <Heading>Default session length</Heading>
+              <Choice
+                options={LENGTHS}
+                value={LENGTHS.some((l) => l.value === data.settings.defaultLength) ? data.settings.defaultLength : null}
+                onChange={(defaultLength) => setSettings({ defaultLength })}
+              />
+              <Row label="Bells on by default">
+                <Toggle
+                  label="Bells on by default"
+                  value={data.settings.bellsOn}
+                  onChange={(bellsOn) => setSettings({ bellsOn })}
+                />
+              </Row>
+            </Card>
           </>
         }
         right={
           <>
             <Card>
-            <Heading>Backup</Heading>
-            <Body muted>
-              Your data stays on this device. Save a backup file to move it to another device or keep it safe.
-            </Body>
-            <Button label="Export backup" icon="export" onPress={onExport} disabled={busy} />
-            <Button label="Import backup" icon="import" kind="secondary" onPress={onImport} disabled={busy} />
-          </Card>
+              <Heading>Backup</Heading>
+              <Body muted>
+                Your data stays on this device. Save a backup file to move it to another device or keep it safe.
+              </Body>
+              <Button label="Export backup" icon="export" onPress={onExport} disabled={busy} />
+              <Button label="Import backup" icon="import" kind="danger" onPress={onImport} disabled={busy} />
+            </Card>
 
             <Card>
-            <Heading>Sound credits</Heading>
-            {SOUNDS.map((s) => (
-              <Caption key={s.id}>
-                {s.credit}
-              </Caption>
-            ))}
-            <Caption>{BELL.credit}</Caption>
-          </Card>
+              <Heading>Sound credits</Heading>
+              {SOUNDS.map((s) => (
+                <Caption key={s.id}>{s.credit}</Caption>
+              ))}
+              <Caption>{BELL.credit}</Caption>
+            </Card>
 
             {SUPPORT_URL ? (
-            <Card>
-              <Heading>Support the developer</Heading>
-              <Body muted>{APP_NAME} is free, with no ads. If it helps you, you can support it with an optional gift.</Body>
-              <Button label="Open the support page" kind="secondary" onPress={() => Linking.openURL(SUPPORT_URL as string)} />
-            </Card>
-          ) : null}
+              <Card>
+                <Heading>Support the developer</Heading>
+                <Body muted>{APP_NAME} is free, with no ads. If it helps you, you can support it with an optional gift.</Body>
+                <Button label="Open the support page" kind="secondary" onPress={() => Linking.openURL(SUPPORT_URL as string)} />
+              </Card>
+            ) : null}
 
-          <Card>
-            <Heading>About</Heading>
-            <Body muted>
-              {APP_NAME}
-              {version ? ` ${version}` : ''}. Free and open source under the MIT License.
-            </Body>
-            {REPO_URL ? <Button label="Source code" kind="secondary" onPress={() => Linking.openURL(REPO_URL as string)} /> : null}
-            <Body muted>Made by {AUTHOR_NAME}</Body>
-            <Button label="LinkedIn" icon="linkedin" kind="secondary" onPress={() => Linking.openURL(LINKEDIN_URL)} />
-            <Button label="Website" icon="web" kind="secondary" onPress={() => Linking.openURL(WEBSITE_URL)} />
-          </Card>
+            <Card>
+              <Heading>About</Heading>
+              <Body muted>
+                {APP_NAME}
+                {version ? ` ${version}` : ''}. Free and open source under the MIT License.
+              </Body>
+              {REPO_URL ? <Button label="Source code" kind="secondary" onPress={() => Linking.openURL(REPO_URL as string)} /> : null}
+              <Body muted>Made by {AUTHOR_NAME}</Body>
+              <Button label="LinkedIn" icon="linkedin" kind="secondary" onPress={() => Linking.openURL(LINKEDIN_URL)} />
+              <Button label="Website" icon="web" kind="secondary" onPress={() => Linking.openURL(WEBSITE_URL)} />
+            </Card>
           </>
         }
       />

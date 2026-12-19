@@ -55,7 +55,7 @@ export function pastProgress(
 
 /** Short label for the progress bar, e.g. "6 of 10 minutes". */
 export function progressLabel(goal: Goal, p: Progress): string {
-  const unit =
-    goal.kind === 'practiceMinutes' ? 'minutes' : goal.kind === 'practiceSessions' ? 'sessions' : 'times';
-  return `${p.current} of ${p.target} ${unit}`;
+  const unit = goal.kind === 'practiceMinutes' ? 'minute' : goal.kind === 'practiceSessions' ? 'session' : 'time';
+  // The unit agrees with the target: "0 of 1 session", "2 of 3 sessions".
+  return `${p.current} of ${p.target} ${unit}${p.target === 1 ? '' : 's'}`;
 }

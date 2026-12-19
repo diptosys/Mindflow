@@ -10,7 +10,7 @@
 
 **A calm, simple app for daily mindfulness. No ads, no account, no tracking.**
 
-[![Download the APK, version 1.0.1](https://img.shields.io/badge/Download_APK-v1.0.1-356B5D?style=for-the-badge&logo=android&logoColor=white)](https://github.com/diptosys/Mindflow/releases/download/v1.0.1/mindflow-1.0.1.apk)
+[![Download the APK, version 1.1.0](https://img.shields.io/badge/Download_APK-v1.1.0-356B5D?style=for-the-badge&logo=android&logoColor=white)](https://github.com/diptosys/Mindflow/releases/download/v1.1.0/mindflow-1.1.0.apk)
 [![Star on GitHub](https://img.shields.io/badge/Star_on-GitHub-24312C?style=for-the-badge&logo=github&logoColor=white)](https://github.com/diptosys/Mindflow)
 [![Fork the project](https://img.shields.io/badge/Fork-the_project-24312C?style=for-the-badge&logo=git&logoColor=white)](https://github.com/diptosys/Mindflow/fork)
 
@@ -31,7 +31,7 @@
 | Tab | What you get |
 |---|---|
 | 🫧 **Practice** | A timer with a breathing circle, an optional written guide and bells. |
-| 🌧️ **Sounds** | Mix up to 3 calming sounds, each with its own volume. They keep playing with the screen locked. |
+| 🌧️ **Sounds** | Mix up to 3 of 12 calming sounds, each with its own volume, and set a sleep timer. They keep playing with the screen locked. |
 | 🎯 **Goals** | Daily, weekly and monthly goals, filled in from your practice or ticked off by hand. |
 | 🔥 **Tracker** | A calendar of the days you practised, by month, year and all years, with your current streak and your best, overall and for each year. |
 | 👤 **Profile** | Your name, theme and defaults, plus a backup file you can export and import. |
@@ -42,7 +42,7 @@ Mindflow has no ads, no sign-in and no analytics, and it sends your data nowhere
 
 ## Install on Android
 
-1. On your phone, download [mindflow-1.0.1.apk](https://github.com/diptosys/Mindflow/releases/download/v1.0.1/mindflow-1.0.1.apk). Older versions and release notes are on the [releases page](https://github.com/diptosys/Mindflow/releases).
+1. On your phone, download [mindflow-1.1.0.apk](https://github.com/diptosys/Mindflow/releases/download/v1.1.0/mindflow-1.1.0.apk). Older versions and release notes are on the [releases page](https://github.com/diptosys/Mindflow/releases).
 2. Open the file. If Android asks, allow your browser or file manager to install unknown apps.
 3. Tap **Install**, then open Mindflow.
 

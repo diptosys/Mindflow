@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { Body, Button, Card, Heading, IconBadge, ProgressBar, Screen, Title } from '../src/ui/components';
+import { Body, Button, Card, Display, IconBadge, ProgressBar, Screen, Title } from '../src/ui/components';
 import { FadeIn } from '../src/ui/FadeIn';
 import { radius, space, type } from '../src/theme/tokens';
 import { useColors } from '../src/theme/colors';
@@ -37,6 +37,7 @@ import { GUIDE_STEPS } from '../assets/guide/steps';
 import { mixPlayer } from '../src/features/sounds/mixPlayerInstance';
 import { goalProgress, progressLabel } from '../src/features/goals/progress';
 import { displayTitle } from '../src/features/goals/labels';
+import { GoalHead } from '../src/features/goals/GoalHead';
 
 /** If the app only notices the end this late and a backup notification was armed, that notification has already rung, so the app doesn't ring again. */
 const LATE_BELL_MS = 3000;
@@ -154,11 +155,9 @@ export default function SessionScreen() {
   const step = guideOn ? GUIDE_STEPS[guideStepIndex(elapsed, timer.plannedMs, GUIDE_STEPS.length)] : null;
 
   return (
-    <Screen narrow gradient>
+    <Screen narrow gradient bottom>
       <View style={styles.center}>
-        <Text style={[styles.clock, { color: c.text }]} accessibilityLabel={`${formatClock(remainingMs(timer, now))} left`}>
-          {formatClock(remainingMs(timer, now))}
-        </Text>
+        <Display label={`${formatClock(remainingMs(timer, now))} left`}>{formatClock(remainingMs(timer, now))}</Display>
         <View style={styles.circleBox}>
           <View style={[styles.circle, styles.outerRing, { borderColor: c.accent, transform: [{ scale }] }]} />
           <View style={[styles.circle, styles.innerRing, { borderColor: c.accent, transform: [{ scale }] }]} />
@@ -188,7 +187,7 @@ function DoneView() {
   const goals = data.goals.filter((g) => !g.paused && g.kind !== 'custom');
 
   return (
-    <Screen narrow gradient>
+    <Screen narrow gradient bottom>
       <FadeIn style={styles.done}>
         <View style={styles.doneHeader}>
           <IconBadge name="check" large />
@@ -201,8 +200,8 @@ function DoneView() {
           const p = goalProgress(g, data, now, data.settings.weekStart);
           return (
             <Card key={g.id}>
-              <Heading>{displayTitle(g)}</Heading>
-              <ProgressBar value={p.current / p.target} />
+              <GoalHead goal={g} />
+              <ProgressBar value={p.current / p.target} label={`Progress on ${displayTitle(g)}`} />
               <Body muted>{p.done ? `Done: ${progressLabel(g, p)}` : progressLabel(g, p)}</Body>
             </Card>
           );
@@ -217,7 +216,6 @@ const CIRCLE = 260;
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xl },
-  clock: { ...type.display, fontVariant: ['tabular-nums'] },
   circleBox: { width: CIRCLE, height: CIRCLE, alignItems: 'center', justifyContent: 'center' },
   circle: { position: 'absolute', borderRadius: radius.pill },
   outerRing: { width: CIRCLE, height: CIRCLE, borderWidth: 1, opacity: 0.2 },

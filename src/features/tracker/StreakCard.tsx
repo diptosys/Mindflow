@@ -1,15 +1,13 @@
 import { useCallback, useState } from 'react';
-import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, StyleSheet, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
-import { useColors } from '../../theme/colors';
-import { space, type } from '../../theme/tokens';
-import { Body, Caption, Card, IconBadge } from '../../ui/components';
+import { space } from '../../theme/tokens';
+import { Body, Caption, Card, Display, IconBadge } from '../../ui/components';
 import { useReducedMotion } from '../../ui/useReducedMotion';
 import { plural } from './streaks';
 import { useCountUp } from './useCountUp';
 
 export function StreakCard({ current, best, practisedToday }: { current: number; best: number; practisedToday: boolean }) {
-  const c = useColors();
   const reduced = useReducedMotion();
   const shown = useCountUp(current);
   const [pulse] = useState(() => new Animated.Value(1));
@@ -35,7 +33,7 @@ export function StreakCard({ current, best, practisedToday }: { current: number;
         <IconBadge name="fire" large />
       </Animated.View>
       <View accessible accessibilityLabel={`Current streak: ${plural(current, 'day')}`} style={styles.count}>
-        <Text style={[type.display, styles.number, { color: c.text }]}>{shown}</Text>
+        <Display>{shown}</Display>
         <Body>day streak</Body>
       </View>
       <Caption>Best: {plural(best, 'day')}</Caption>
@@ -49,5 +47,4 @@ export function StreakCard({ current, best, practisedToday }: { current: number;
 const styles = StyleSheet.create({
   card: { alignItems: 'center', gap: space.sm },
   count: { alignItems: 'center' },
-  number: { fontVariant: ['tabular-nums'] },
 });

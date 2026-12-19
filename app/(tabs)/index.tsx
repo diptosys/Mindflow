@@ -75,6 +75,8 @@ export default function PracticeScreen() {
           mix: withMix && hasMix ? '1' : '0',
         },
       });
+    } catch {
+      notify("Couldn't start the session", 'Please try again.');
     } finally {
       setStarting(false);
     }

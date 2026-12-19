@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View, type 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useColors, type Palette } from '../theme/colors';
-import { TOUCH, iconSize, maxWidth, radius, space, type } from '../theme/tokens';
+import { DISABLED_OPACITY, PRESSED_OPACITY, TOUCH, iconSize, maxWidth, radius, space, type } from '../theme/tokens';
 import { useReducedMotion } from './useReducedMotion';
 import { useWideScreen } from './useWideScreen';
 
@@ -33,9 +33,12 @@ export function Screen({
   scroll = true,
   narrow = false,
   gradient = false,
+  bottom = false,
 }: {
   children: React.ReactNode;
   scroll?: boolean;
+  /** Keeps content clear of the bottom edge, for screens shown without the tab bar. */
+  bottom?: boolean;
   /** Keeps a single narrow column even on desktop, for forms and the session. */
   narrow?: boolean;
   gradient?: boolean;
@@ -47,7 +50,7 @@ export function Screen({
   );
   return (
     <SafeAreaView
-      edges={['top']}
+      edges={bottom ? ['top', 'bottom'] : ['top']}
       style={[
         styles.screen,
         { backgroundColor: c.background },
@@ -60,6 +63,38 @@ export function Screen({
     >
       {scroll ? <ScrollView contentContainerStyle={styles.scroll}>{inner}</ScrollView> : inner}
     </SafeAreaView>
+  );
+}
+
+/** Rows of equal cells, for repeated items such as tiles or cards. The last row keeps the cell width. */
+export function Grid({
+  columns,
+  gap = 'lg',
+  children,
+}: {
+  columns: number;
+  gap?: keyof typeof space;
+  children: React.ReactNode;
+}) {
+  const items = React.Children.toArray(children);
+  const rows: React.ReactNode[][] = [];
+  for (let i = 0; i < items.length; i += columns) rows.push(items.slice(i, i + columns));
+  const spacing = { gap: space[gap] };
+  return (
+    <View style={spacing}>
+      {rows.map((row, r) => (
+        <View key={r} style={[styles.gridRow, spacing]}>
+          {row.map((item, i) => (
+            <View key={React.isValidElement(item) && item.key !== null ? item.key : i} style={styles.gridCell}>
+              {item}
+            </View>
+          ))}
+          {Array.from({ length: columns - row.length }, (_, i) => (
+            <View key={`empty-${i}`} style={styles.gridCell} />
+          ))}
+        </View>
+      ))}
+    </View>
   );
 }
 
@@ -98,6 +133,16 @@ export function PageHeader({ title, subtitle }: { title: string; subtitle?: stri
       <Title>{title}</Title>
       {subtitle ? <Body muted>{subtitle}</Body> : null}
     </View>
+  );
+}
+
+/** A large number, such as the session clock or the streak count. */
+export function Display({ children, label }: { children: React.ReactNode; label?: string }) {
+  const c = useColors();
+  return (
+    <Text accessibilityLabel={label} style={[type.display, styles.tabular, { color: c.text }]}>
+      {children}
+    </Text>
   );
 }
 
@@ -162,7 +207,7 @@ export function Button({
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        { backgroundColor: bg, borderColor: border, opacity: disabled ? 0.4 : pressed ? 0.7 : 1 },
+        { backgroundColor: bg, borderColor: border, opacity: disabled ? DISABLED_OPACITY : pressed ? PRESSED_OPACITY : 1 },
         pressed && !still && styles.pressed,
       ]}
     >
@@ -197,7 +242,7 @@ export function Choice<T extends string | number>({
               {
                 borderColor: selected ? c.accent : c.border,
                 backgroundColor: selected ? c.accent : 'transparent',
-                opacity: pressed ? 0.7 : 1,
+                opacity: pressed ? PRESSED_OPACITY : 1,
               },
             ]}
           >
@@ -282,6 +327,9 @@ const styles = StyleSheet.create({
   inner: { flex: 1, padding: space.xl, gap: space.lg, width: '100%', alignSelf: 'center' },
   columns: { flexDirection: 'row', alignItems: 'flex-start', gap: space.lg },
   column: { flex: 1 },
+  gridRow: { flexDirection: 'row' },
+  gridCell: { flex: 1 },
+  tabular: { fontVariant: ['tabular-nums'] },
   stack: { gap: space.lg },
   header: { gap: space.xs },
   card: { borderWidth: 1, borderRadius: radius.lg, padding: space.xl, gap: space.md },
@@ -316,6 +364,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: TOUCH },
   grow: { flex: 1 },
   field: { minHeight: TOUCH, borderWidth: 1, borderRadius: radius.sm, paddingHorizontal: space.md },
-  track: { height: space.md - space.xs / 2, borderRadius: radius.pill, overflow: 'hidden' },
+  track: { height: space.sm, borderRadius: radius.pill, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: radius.pill },
 });

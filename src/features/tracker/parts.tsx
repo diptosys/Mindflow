@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useColors } from '../../theme/colors';
-import { radius, space, TOUCH, type } from '../../theme/tokens';
+import { DISABLED_OPACITY, PRESSED_OPACITY, radius, space, TOUCH, type } from '../../theme/tokens';
 import { Caption, Heading, Icon, type IconName } from '../../ui/components';
 
 function Arrow({ icon, label, onPress, disabled }: { icon: IconName; label: string; onPress: () => void; disabled: boolean }) {
@@ -12,7 +12,7 @@ function Arrow({ icon, label, onPress, disabled }: { icon: IconName; label: stri
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.arrow, { borderColor: c.border, opacity: disabled ? 0.4 : pressed ? 0.7 : 1 }]}
+      style={({ pressed }) => [styles.arrow, { borderColor: c.border, opacity: disabled ? DISABLED_OPACITY : pressed ? PRESSED_OPACITY : 1 }]}
     >
       <Icon name={icon} />
     </Pressable>

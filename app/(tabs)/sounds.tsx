@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Slider from '@react-native-community/slider';
-import { Body, Button, Caption, Card, Choice, Columns, Heading, Icon, IconBadge, PageHeader, Screen, type IconName } from '../../src/ui/components';
-import { TOUCH, radius, space, type } from '../../src/theme/tokens';
+import { Body, Button, Caption, Card, Choice, Columns, Grid, Heading, Icon, IconBadge, PageHeader, Screen, type IconName } from '../../src/ui/components';
+import { PRESSED_OPACITY, TOUCH, radius, space, type } from '../../src/theme/tokens';
 import { useColors } from '../../src/theme/colors';
 import { useAppData } from '../../src/storage/DataProvider';
 import { SOUNDS, SOUND_IDS } from '../../src/features/sounds/catalog';
@@ -20,6 +20,9 @@ import { useNow } from '../../src/features/practice/useNow';
 
 type SleepChoice = number | 'off';
 
+/** Window width from which three tiles fit side by side, each wide enough for its name and tick. */
+const THREE_UP_FROM = 1100;
+
 const SOUND_ICONS: Record<string, IconName> = {
   breeze: 'weather-windy',
   birds: 'bird',
@@ -36,8 +39,7 @@ const SOUND_ICONS: Record<string, IconName> = {
 };
 
 export default function SoundsScreen() {
-  // Three tiles per row only where each stays wide enough for its name and tick.
-  const threeUp = useWindowDimensions().width >= 1100;
+  const threeUp = useWindowDimensions().width >= THREE_UP_FROM;
   const { data, update } = useAppData();
   const c = useColors();
   const playing = useMixPlaying();
@@ -93,7 +95,7 @@ export default function SoundsScreen() {
       <Columns
         left={
           <>
-            <View style={styles.grid}>
+            <Grid columns={threeUp ? 3 : 2} gap="md">
               {SOUNDS.map((s) => {
                 const entry = mix.find((e) => e.soundId === s.id);
                 const selected = entry !== undefined;
@@ -106,11 +108,10 @@ export default function SoundsScreen() {
                     onPress={() => toggle(s.id)}
                     style={({ pressed }) => [
                       styles.tile,
-                      threeUp && styles.tileThird,
                       {
                         borderColor: selected ? c.accent : c.border,
                         backgroundColor: selected ? c.accentSoft : c.card,
-                        opacity: pressed ? 0.7 : 1,
+                        opacity: pressed ? PRESSED_OPACITY : 1,
                       },
                     ]}
                   >
@@ -125,7 +126,7 @@ export default function SoundsScreen() {
                   </Pressable>
                 );
               })}
-            </View>
+            </Grid>
             {message ? <Body muted>{message}</Body> : null}
           </>
         }
@@ -182,9 +183,7 @@ export default function SoundsScreen() {
 }
 
 const styles = StyleSheet.create({
-  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: space.md },
-  tile: { width: '48%', borderWidth: 1, borderRadius: radius.lg, padding: space.lg, gap: space.sm, alignItems: 'center' },
-  tileThird: { width: '31.5%' },
+  tile: { flex: 1, borderWidth: 1, borderRadius: radius.lg, padding: space.lg, gap: space.sm, alignItems: 'center' },
   tileTitle: { textAlign: 'center' },
   tick: { position: 'absolute', top: space.sm, right: space.sm },
   slider: { height: TOUCH, width: '100%' },

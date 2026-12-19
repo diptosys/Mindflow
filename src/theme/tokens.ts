@@ -6,6 +6,10 @@ export const radius = { sm: 12, lg: 20, pill: 999 } as const;
 /** Smallest height for anything that can be pressed. */
 export const TOUCH = 44;
 
+/** How faded something pressable looks while pressed, and while it can't be pressed. */
+export const PRESSED_OPACITY = 0.7;
+export const DISABLED_OPACITY = 0.4;
+
 /** Icon sizes. */
 export const iconSize = { sm: 18, md: 24, lg: 40 } as const;
 

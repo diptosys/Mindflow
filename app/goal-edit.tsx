@@ -32,9 +32,14 @@ export default function GoalEditScreen() {
   const existing = useMemo(() => data.goals.find((g) => g.id === id) ?? null, [data.goals, id]);
   const [form, setForm] = useState<GoalForm>(() => (existing ? formFromGoal(existing) : emptyForm()));
   const [error, setError] = useState('');
+  const nameLabel = form.kind === 'custom' ? 'Name' : 'Name (optional)';
   const history = existing ? pastProgress(existing, data, new Date(), data.settings.weekStart, 7) : [];
 
-  const set = (patch: Partial<GoalForm>) => setForm((f) => ({ ...f, ...patch }));
+  // Any change clears the last error; Save checks the form again.
+  const set = (patch: Partial<GoalForm>) => {
+    setForm((f) => ({ ...f, ...patch }));
+    setError('');
+  };
 
   function save() {
     const result = checkForm(form);
@@ -72,8 +77,8 @@ export default function GoalEditScreen() {
   }
 
   return (
-    <Screen narrow>
-      <PageHeader title={existing ? 'Edit goal' : 'New goal'} />
+    <Screen narrow bottom>
+      <PageHeader title={existing ? 'Edit goal' : 'Add a goal'} />
 
       <Card>
         <Heading>What to track</Heading>
@@ -83,13 +88,13 @@ export default function GoalEditScreen() {
           <Choice options={KIND_OPTIONS} value={form.kind} onChange={(kind) => set({ kind })} />
         )}
 
-        <Heading>{form.kind === 'custom' ? 'Name' : 'Name (optional)'}</Heading>
+        <Heading>{nameLabel}</Heading>
         <TextField
           value={form.title}
           onChangeText={(title) => set({ title })}
           placeholder={form.kind === 'custom' ? 'For example, Walk outside' : 'Leave empty for an automatic name'}
           maxLength={60}
-          accessibilityLabel="Goal name"
+          accessibilityLabel={nameLabel}
         />
 
         <Heading>{TARGET_LABEL[form.kind]}</Heading>
@@ -98,7 +103,7 @@ export default function GoalEditScreen() {
           onChangeText={(targetText) => set({ targetText })}
           keyboardType="number-pad"
           maxLength={4}
-          accessibilityLabel="Target"
+          accessibilityLabel={TARGET_LABEL[form.kind]}
         />
 
         <Heading>How often</Heading>
@@ -116,8 +121,7 @@ export default function GoalEditScreen() {
             {history.length === 0 ? <Body muted>No past results yet.</Body> : null}
             {history.map((h) => (
               <Body key={h.range.start.toISOString()}>
-                {periodLabel(h.range, existing.period)}: {progressLabel(existing, h)}
-                {h.done ? ', done' : ''}
+                {periodLabel(h.range, existing.period)}: {h.done ? `Done: ${progressLabel(existing, h)}` : progressLabel(existing, h)}
               </Body>
             ))}
           </Card>

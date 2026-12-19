@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useColors } from '../../theme/colors';
-import { radius, space, TOUCH, type } from '../../theme/tokens';
+import { PRESSED_OPACITY, radius, space, TOUCH, type } from '../../theme/tokens';
 import { Body, Caption, Card } from '../../ui/components';
 import { PeriodNav, Stats } from './parts';
 import { PopIn } from './PopIn';
@@ -65,7 +65,11 @@ export function MonthView({
                     accessibilityState={{ selected: key === selected }}
                     onPress={() => setPicked(key)}
                     // The tapped day is marked behind the circle, so fill still only means "practised".
-                    style={[styles.press, key === selected && { backgroundColor: c.accentSoft }]}
+                    style={({ pressed }) => [
+                      styles.press,
+                      key === selected && { backgroundColor: c.accentSoft },
+                      { opacity: pressed ? PRESSED_OPACITY : 1 },
+                    ]}
                   >
                     {/* Today has a ring set apart from the circle, visible whether or not it is filled. */}
                     <View style={[styles.ring, { borderColor: isToday ? c.accent : 'transparent' }]}>

@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useColors } from '../../theme/colors';
-import { radius, space } from '../../theme/tokens';
-import { Caption, Card } from '../../ui/components';
+import { DISABLED_OPACITY, PRESSED_OPACITY, radius, space } from '../../theme/tokens';
+import { Caption, Card, Grid } from '../../ui/components';
 import { PeriodNav, Stats } from './parts';
 import { PopIn } from './PopIn';
 import {
@@ -34,19 +34,19 @@ export function YearView({
         onNext={() => onMove(1)}
         atEnd={year >= today.getFullYear()}
       />
-      <View key={year} style={styles.months}>
+      <Grid key={year} columns={3} gap="md">
         {MONTH_NAMES.map((name, month) => {
           const future = monthPrefix(year, month) > dayKey(today).slice(0, 7);
           const days = summary(totals, monthPrefix(year, month)).days;
           return (
-          <PopIn key={name} delay={month * 45} style={styles.month}>
+          <PopIn key={name} delay={month * 45}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`${name} ${year}: ${plural(days, 'day')} practised`}
               accessibilityState={{ disabled: future }}
               disabled={future}
               onPress={() => onOpenMonth(month)}
-              style={({ pressed }) => [styles.block, { opacity: future ? 0.4 : pressed ? 0.7 : 1 }]}
+              style={({ pressed }) => [styles.block, { opacity: future ? DISABLED_OPACITY : pressed ? PRESSED_OPACITY : 1 }]}
             >
               <Caption color="text">{name.slice(0, 3)}</Caption>
               {monthWeeks(year, month, weekStart).map((week, row) => (
@@ -70,7 +70,7 @@ export function YearView({
           </PopIn>
           );
         })}
-      </View>
+      </Grid>
       <Stats
         items={[
           { value: total.days, label: 'days' },
@@ -83,9 +83,7 @@ export function YearView({
 }
 
 const styles = StyleSheet.create({
-  months: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: space.md },
-  month: { width: '31%' },
-  block: { gap: space.xs / 2 },
-  week: { flexDirection: 'row', gap: space.xs / 2 },
+  block: { gap: space.xs },
+  week: { flexDirection: 'row', gap: space.xs },
   dot: { flex: 1, aspectRatio: 1, borderRadius: radius.pill, borderWidth: 1, borderColor: 'transparent' },
 });
