@@ -55,9 +55,9 @@ export const SOUNDS: SoundInfo[] = [
   },
   {
     id: 'thunder',
-    title: 'Distant thunderstorm',
+    title: 'Thunderstorm',
     source: require('../../../assets/sounds/thunder.wav'), // from 100 s
-    credit: 'Distant thunderstorm: "Rain and distant thunder 1" by vilmuhametshin, CC0, https://freesound.org/people/vilmuhametshin/sounds/577846/',
+    credit: 'Thunderstorm: "Rain and distant thunder 1" by vilmuhametshin, CC0, https://freesound.org/people/vilmuhametshin/sounds/577846/',
   },
   {
     id: 'fire',

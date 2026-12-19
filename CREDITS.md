@@ -9,7 +9,7 @@ Every recorded sound in this app is released under CC0 (public domain). Brown no
 - Wind chimes: "Wind chimes 1" by giddster, CC0, https://freesound.org/people/giddster/sounds/437337/
 - Gentle chant: "Drone Chant Normal.wav" by blackbar, CC0, https://freesound.org/people/blackbar/sounds/508721/
 - Ocean waves: "Calm ocean waves" by SamsterBirdies, CC0, https://freesound.org/people/SamsterBirdies/sounds/578524/
-- Distant thunderstorm: "Rain and distant thunder 1" by vilmuhametshin, CC0, https://freesound.org/people/vilmuhametshin/sounds/577846/
+- Thunderstorm: "Rain and distant thunder 1" by vilmuhametshin, CC0, https://freesound.org/people/vilmuhametshin/sounds/577846/
 - Crackling fire: "Fireplace crackling wood little flame.wav" by BonnyOrbit, CC0, https://freesound.org/people/BonnyOrbit/sounds/484338/
 - Night crickets: "Crickets At Night - Clean sound" by Defelozedd94, CC0, https://freesound.org/people/Defelozedd94/sounds/522298/
 - Forest leaves: "Soft Wind in the Trees - Leaves rustle" by Borgory, CC0, https://freesound.org/people/Borgory/sounds/751473/
